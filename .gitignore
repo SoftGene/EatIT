@@ -21,3 +21,6 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+
+# Android Studio settings
+.idea/
