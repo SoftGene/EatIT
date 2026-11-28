@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">EatIT</string>
+
+    <string name="tab_inventory">Pantry</string>
+    <string name="tab_shopping">Shopping list</string>
+    <string name="tab_stats">Statistics</string>
+    <string name="screen_settings">Settings</string>
+    <string name="screen_batch_detail">Item detail</string>
+
+    <string name="action_settings">Settings</string>
+    <string name="action_back">Back</string>
+
+    <string name="placeholder_coming_soon">Something will be here soon.</string>
+    <string name="placeholder_batch_id">Item ID: %1$d</string>
+    <string name="debug_open_sample_batch">Open sample item</string>
+</resources>

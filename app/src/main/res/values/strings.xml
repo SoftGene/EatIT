@@ -1,3 +1,16 @@
 <resources>
     <string name="app_name">EatIT</string>
+
+    <string name="tab_inventory">Zásoby</string>
+    <string name="tab_shopping">Nákupní seznam</string>
+    <string name="tab_stats">Statistiky</string>
+    <string name="screen_settings">Nastavení</string>
+    <string name="screen_batch_detail">Detail zásoby</string>
+
+    <string name="action_settings">Nastavení</string>
+    <string name="action_back">Zpět</string>
+
+    <string name="placeholder_coming_soon">Tady brzy něco bude.</string>
+    <string name="placeholder_batch_id">ID zásoby: %1$d</string>
+    <string name="debug_open_sample_batch">Otevřít ukázkovou zásobu</string>
 </resources>
