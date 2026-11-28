@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import cz.ap7mt.eatit.ui.inventory.InventoryScreen
+import cz.ap7mt.eatit.ui.EatItApp
 import cz.ap7mt.eatit.ui.theme.EatITTheme
 
 class MainActivity : ComponentActivity() {
@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             EatITTheme {
-                InventoryScreen(onOpenSettings = {})
+                EatItApp()
             }
         }
     }
