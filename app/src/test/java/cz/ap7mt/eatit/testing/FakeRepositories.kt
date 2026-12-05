@@ -27,6 +27,11 @@ class FakeInventoryRepository : InventoryRepository {
 
     data class AddedBatch(val productId: Long, val location: Location, val count: Int, val expiryDate: LocalDate?)
 
+    /** Arguments of every consume call, in order (the history a real database would keep). */
+    val consumed = mutableListOf<Consumed>()
+
+    data class Consumed(val batchId: Long, val count: Int, val kind: ConsumptionKind)
+
     override fun observeBatches(): Flow<List<Batch>> = batches
 
     override fun observeBatch(id: Long): Flow<Batch?> = batches.map { list -> list.find { it.id == id } }
@@ -43,6 +48,7 @@ class FakeInventoryRepository : InventoryRepository {
     }
 
     override suspend fun consume(batchId: Long, count: Int, kind: ConsumptionKind): Int? {
+        consumed += Consumed(batchId, count, kind)
         val batch = batches.value.find { it.id == batchId } ?: return null
         val left = batch.count - count.coerceIn(1, batch.count)
         batches.update { list ->

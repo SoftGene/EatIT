@@ -11,7 +11,6 @@
     <string name="action_back">Back</string>
 
     <string name="placeholder_coming_soon">Something will be here soon.</string>
-    <string name="placeholder_batch_id">Item ID: %1$d</string>
 
     <string name="location_fridge">Fridge</string>
     <string name="location_freezer">Freezer</string>
@@ -50,4 +49,12 @@
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_ok">OK</string>
+
+    <string name="action_eaten">Eaten</string>
+    <string name="action_thrown">Thrown away</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="consume_title">How many?</string>
+    <string name="delete_title">Delete this item?</string>
+    <string name="delete_text">For items added by mistake. It won\'t count in statistics.</string>
 </resources>

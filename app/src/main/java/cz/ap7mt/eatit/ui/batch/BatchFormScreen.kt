@@ -46,6 +46,7 @@ import cz.ap7mt.eatit.R
 import cz.ap7mt.eatit.domain.model.Location
 import cz.ap7mt.eatit.domain.model.Product
 import cz.ap7mt.eatit.ui.components.BackTopBar
+import cz.ap7mt.eatit.ui.components.CountStepper
 import cz.ap7mt.eatit.ui.components.formatDate
 import cz.ap7mt.eatit.ui.components.labelRes
 import java.time.LocalDate
@@ -116,7 +117,12 @@ private fun BatchFormContent(
             LocationPicker(selected = state.location, onSelect = onLocationChange)
 
             SectionLabel(R.string.form_count)
-            CountStepper(count = state.count, onIncrement = onIncrement, onDecrement = onDecrement)
+            CountStepper(
+                count = state.count,
+                range = BatchFormViewModel.COUNT_RANGE,
+                onDecrement = onDecrement,
+                onIncrement = onIncrement,
+            )
 
             SectionLabel(R.string.form_expiry)
             ExpiryField(date = state.expiryDate, onChange = onExpiryChange)
@@ -191,23 +197,6 @@ private fun LocationPicker(selected: Location, onSelect: (Location) -> Unit) {
             ) {
                 Text(stringResource(location.labelRes()))
             }
-        }
-    }
-}
-
-@Composable
-private fun CountStepper(count: Int, onIncrement: () -> Unit, onDecrement: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onDecrement, enabled = count > BatchFormViewModel.COUNT_RANGE.first) {
-            Icon(painterResource(R.drawable.ic_remove), contentDescription = stringResource(R.string.form_decrease))
-        }
-        Text(
-            text = count.toString(),
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
-        IconButton(onClick = onIncrement, enabled = count < BatchFormViewModel.COUNT_RANGE.last) {
-            Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.form_increase))
         }
     }
 }

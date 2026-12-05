@@ -11,7 +11,6 @@
     <string name="action_back">Zpět</string>
 
     <string name="placeholder_coming_soon">Tady brzy něco bude.</string>
-    <string name="placeholder_batch_id">ID zásoby: %1$d</string>
 
     <string name="location_fridge">Lednice</string>
     <string name="location_freezer">Mrazák</string>
@@ -52,4 +51,12 @@
     <string name="action_save">Uložit</string>
     <string name="action_cancel">Zrušit</string>
     <string name="action_ok">OK</string>
+
+    <string name="action_eaten">Snědeno</string>
+    <string name="action_thrown">Vyhozeno</string>
+    <string name="action_edit">Upravit</string>
+    <string name="action_delete">Smazat</string>
+    <string name="consume_title">Kolik kusů?</string>
+    <string name="delete_title">Smazat zásobu?</string>
+    <string name="delete_text">Pro zásoby přidané omylem. Do statistik se nezapočítá.</string>
 </resources>

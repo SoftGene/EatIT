@@ -84,14 +84,17 @@ class NavigationTest {
 
     @Test
     fun clickingRowOpensDetailOfThatBatch() {
-        val batchId = runBlocking {
-            val yogurt = products.createManual("Jogurt", barcode = null)
-            inventory.addBatch(yogurt.id, Location.FRIDGE, count = 1, expiryDate = null)
+        runBlocking {
+            for (name in listOf("Jogurt", "Kefír")) {
+                val product = products.createManual(name, barcode = null)
+                inventory.addBatch(product.id, Location.FRIDGE, count = 1, expiryDate = null)
+            }
         }
 
-        composeRule.onNodeWithText("Jogurt").performClick()
+        composeRule.onNodeWithText("Kefír").performClick()
 
         composeRule.onNodeWithText(str(R.string.screen_batch_detail)).assertIsDisplayed()
-        composeRule.onNodeWithText(str(R.string.placeholder_batch_id, batchId)).assertIsDisplayed()
+        composeRule.onNodeWithText("Kefír").assertIsDisplayed()
+        composeRule.onNodeWithText("Jogurt").assertDoesNotExist()
     }
 }

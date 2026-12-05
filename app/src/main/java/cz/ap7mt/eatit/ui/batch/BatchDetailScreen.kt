@@ -1,27 +1,193 @@
 package cz.ap7mt.eatit.ui.batch
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.ap7mt.eatit.R
+import cz.ap7mt.eatit.domain.model.Batch
+import cz.ap7mt.eatit.domain.model.ConsumptionKind
 import cz.ap7mt.eatit.ui.components.BackTopBar
-import cz.ap7mt.eatit.ui.components.ComingSoon
+import cz.ap7mt.eatit.ui.components.CountStepper
+import cz.ap7mt.eatit.ui.components.expiryLabel
+import cz.ap7mt.eatit.ui.components.labelRes
+import cz.ap7mt.eatit.ui.components.statusColor
 
+/** Detail of one batch. [onGone] is called when the batch no longer exists (used up or deleted). */
 @Composable
 fun BatchDetailScreen(
-    batchId: Long,
     onBack: () -> Unit,
+    onEdit: (Long) -> Unit,
+    onGone: () -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: BatchDetailViewModel = hiltViewModel(),
 ) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state.isGone) {
+        if (state.isGone) onGone()
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = { BackTopBar(title = stringResource(R.string.screen_batch_detail), onBack = onBack) },
     ) { innerPadding ->
-        ComingSoon(Modifier.padding(innerPadding)) {
-            Text(stringResource(R.string.placeholder_batch_id, batchId))
+        val batch = state.batch ?: return@Scaffold
+        BatchDetailContent(
+            batch = batch,
+            expiryText = expiryLabel(state.status, state.daysLeft, batch.expiryDate),
+            dotColor = statusColor(state.status),
+            onConsume = viewModel::consume,
+            onEdit = { onEdit(batch.id) },
+            onDelete = viewModel::delete,
+            modifier = Modifier.padding(innerPadding),
+        )
+    }
+}
+
+@Composable
+private fun BatchDetailContent(
+    batch: Batch,
+    expiryText: String,
+    dotColor: Color,
+    onConsume: (Int, ConsumptionKind) -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // Which dialog is open; rememberSaveable keeps it open after rotation.
+    var consumeKind by rememberSaveable { mutableStateOf<ConsumptionKind?>(null) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(batch.product.name, style = MaterialTheme.typography.headlineSmall)
+        batch.product.brand?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+
+        InfoRow(R.string.form_location, stringResource(batch.location.labelRes()))
+        InfoRow(R.string.form_count, stringResource(R.string.batch_count, batch.count))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(12.dp)
+                    .background(dotColor, CircleShape)
+            )
+            Text(expiryText, modifier = Modifier.padding(start = 8.dp))
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { consumeKind = ConsumptionKind.EATEN }) {
+                Text(stringResource(R.string.action_eaten))
+            }
+            Button(onClick = { consumeKind = ConsumptionKind.THROWN }) {
+                Text(stringResource(R.string.action_thrown))
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onEdit) { Text(stringResource(R.string.action_edit)) }
+            OutlinedButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.action_delete)) }
         }
     }
+
+    consumeKind?.let { kind ->
+        ConsumeDialog(
+            kind = kind,
+            max = batch.count,
+            onConfirm = { count ->
+                onConsume(count, kind)
+                consumeKind = null
+            },
+            onDismiss = { consumeKind = null },
+        )
+    }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.delete_title)) },
+            text = { Text(stringResource(R.string.delete_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    onDelete()
+                }) { Text(stringResource(R.string.action_delete)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+}
+
+@Composable
+private fun InfoRow(@StringRes labelRes: Int, value: String) {
+    Row {
+        Text(stringResource(labelRes), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(end = 8.dp))
+        Text(value)
+    }
+}
+
+/** "Kolik kusů?" with a 1…[max] stepper; the confirm button says what happens (Snědeno / Vyhozeno). */
+@Composable
+private fun ConsumeDialog(
+    kind: ConsumptionKind,
+    max: Int,
+    onConfirm: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var count by rememberSaveable { mutableIntStateOf(1) }
+    val actionRes = if (kind == ConsumptionKind.EATEN) R.string.action_eaten else R.string.action_thrown
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.consume_title)) },
+        text = {
+            CountStepper(
+                count = count,
+                range = 1..max,
+                onDecrement = { count-- },
+                onIncrement = { count++ },
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(count) }) { Text(stringResource(actionRes)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
 }
