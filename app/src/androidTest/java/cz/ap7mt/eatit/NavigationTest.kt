@@ -8,20 +8,40 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.test.ext.junit.runners.AndroidJUnit4
+import cz.ap7mt.eatit.domain.model.Location
+import cz.ap7mt.eatit.domain.repository.InventoryRepository
+import cz.ap7mt.eatit.domain.repository.ProductRepository
+import dagger.hilt.android.testing.HiltAndroidRule
+import dagger.hilt.android.testing.HiltAndroidTest
+import kotlinx.coroutines.runBlocking
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
+import javax.inject.Inject
 
-@RunWith(AndroidJUnit4::class)
+@HiltAndroidTest
 class NavigationTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
+    val hiltRule = HiltAndroidRule(this)
+
+    @get:Rule(order = 1)
     val composeRule = createAndroidComposeRule<MainActivity>()
+
+    @Inject
+    lateinit var products: ProductRepository
+
+    @Inject
+    lateinit var inventory: InventoryRepository
+
+    @Before
+    fun inject() {
+        hiltRule.inject()
+    }
 
     private fun str(@StringRes id: Int, vararg args: Any): String =
         composeRule.activity.getString(id, *args)
@@ -63,9 +83,15 @@ class NavigationTest {
     }
 
     @Test
-    fun detailReceivesBatchIdFromRoute() {
-        composeRule.onNodeWithText(str(R.string.debug_open_sample_batch)).performClick()
+    fun clickingRowOpensDetailOfThatBatch() {
+        val batchId = runBlocking {
+            val yogurt = products.createManual("Jogurt", barcode = null)
+            inventory.addBatch(yogurt.id, Location.FRIDGE, count = 1, expiryDate = null)
+        }
 
-        composeRule.onNodeWithText(str(R.string.placeholder_batch_id, 1L)).assertIsDisplayed()
+        composeRule.onNodeWithText("Jogurt").performClick()
+
+        composeRule.onNodeWithText(str(R.string.screen_batch_detail)).assertIsDisplayed()
+        composeRule.onNodeWithText(str(R.string.placeholder_batch_id, batchId)).assertIsDisplayed()
     }
 }

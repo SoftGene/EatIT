@@ -12,5 +12,29 @@
 
     <string name="placeholder_coming_soon">Tady brzy něco bude.</string>
     <string name="placeholder_batch_id">ID zásoby: %1$d</string>
-    <string name="debug_open_sample_batch">Otevřít ukázkovou zásobu</string>
+
+    <string name="location_fridge">Lednice</string>
+    <string name="location_freezer">Mrazák</string>
+    <string name="location_pantry">Spíž</string>
+    <string name="filter_all">Vše</string>
+
+    <string name="status_expired">Prošlé</string>
+    <string name="status_today">Dnes</string>
+    <string name="status_tomorrow">Zítra</string>
+    <plurals name="status_in_days">
+        <item quantity="one">Za %d den</item>
+        <item quantity="few">Za %d dny</item>
+        <item quantity="many">Za %d dne</item>
+        <item quantity="other">Za %d dní</item>
+    </plurals>
+    <string name="status_no_date">Bez data</string>
+    <string name="expiry_until">do %1$s</string>
+
+    <string name="batch_count">×%1$d</string>
+    <string name="inventory_row_details">%1$s · %2$s</string>
+    <string name="inventory_empty_title">Zatím tu nic není</string>
+    <string name="inventory_empty_hint">Přidej první potravinu tlačítkem +</string>
+    <string name="inventory_empty_fridge">V lednici nic není</string>
+    <string name="inventory_empty_freezer">V mrazáku nic není</string>
+    <string name="inventory_empty_pantry">Ve spíži nic není</string>
 </resources>

@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">EatIT</string>
 
-    <string name="tab_inventory">Pantry</string>
+    <string name="tab_inventory">Inventory</string>
     <string name="tab_shopping">Shopping list</string>
     <string name="tab_stats">Statistics</string>
     <string name="screen_settings">Settings</string>
@@ -12,5 +12,27 @@
 
     <string name="placeholder_coming_soon">Something will be here soon.</string>
     <string name="placeholder_batch_id">Item ID: %1$d</string>
-    <string name="debug_open_sample_batch">Open sample item</string>
+
+    <string name="location_fridge">Fridge</string>
+    <string name="location_freezer">Freezer</string>
+    <string name="location_pantry">Pantry</string>
+    <string name="filter_all">All</string>
+
+    <string name="status_expired">Expired</string>
+    <string name="status_today">Today</string>
+    <string name="status_tomorrow">Tomorrow</string>
+    <plurals name="status_in_days">
+        <item quantity="one">In %d day</item>
+        <item quantity="other">In %d days</item>
+    </plurals>
+    <string name="status_no_date">No date</string>
+    <string name="expiry_until">until %1$s</string>
+
+    <string name="batch_count">×%1$d</string>
+    <string name="inventory_row_details">%1$s · %2$s</string>
+    <string name="inventory_empty_title">Nothing here yet</string>
+    <string name="inventory_empty_hint">Add your first item with the + button</string>
+    <string name="inventory_empty_fridge">Nothing in the fridge</string>
+    <string name="inventory_empty_freezer">Nothing in the freezer</string>
+    <string name="inventory_empty_pantry">Nothing in the pantry</string>
 </resources>

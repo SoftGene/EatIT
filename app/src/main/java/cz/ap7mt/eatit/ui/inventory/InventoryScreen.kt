@@ -1,21 +1,55 @@
 package cz.ap7mt.eatit.ui.inventory
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.ap7mt.eatit.R
-import cz.ap7mt.eatit.ui.components.ComingSoon
+import cz.ap7mt.eatit.domain.model.Location
+import cz.ap7mt.eatit.ui.components.EmptyState
 import cz.ap7mt.eatit.ui.components.TopLevelTopBar
+import cz.ap7mt.eatit.ui.components.labelRes
 
-// Temporary: opens a detail with an argument until the real inventory list exists (block 3).
-private const val SAMPLE_BATCH_ID = 1L
-
+/** Entry point used by navigation: gets the ViewModel from Hilt and collects its state. */
 @Composable
 fun InventoryScreen(
+    onOpenSettings: () -> Unit,
+    onOpenBatch: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: InventoryViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    InventoryContent(
+        state = state,
+        onFilterChange = viewModel::setFilter,
+        onOpenSettings = onOpenSettings,
+        onOpenBatch = onOpenBatch,
+        modifier = modifier,
+    )
+}
+
+/** The screen itself: draws [state] and reports clicks, knows nothing about the ViewModel. */
+@Composable
+private fun InventoryContent(
+    state: InventoryUiState,
+    onFilterChange: (Location?) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenBatch: (Long) -> Unit,
     modifier: Modifier = Modifier,
@@ -24,10 +58,62 @@ fun InventoryScreen(
         modifier = modifier,
         topBar = { TopLevelTopBar(titleRes = R.string.tab_inventory, onOpenSettings = onOpenSettings) },
     ) { innerPadding ->
-        ComingSoon(Modifier.padding(innerPadding)) {
-            Button(onClick = { onOpenBatch(SAMPLE_BATCH_ID) }) {
-                Text(stringResource(R.string.debug_open_sample_batch))
+        Column(
+            Modifier
+                .padding(innerPadding)
+                .fillMaxSize()
+        ) {
+            when {
+                state.isLoading -> Unit
+                state.isInventoryEmpty -> EmptyState(
+                    title = stringResource(R.string.inventory_empty_title),
+                    hint = stringResource(R.string.inventory_empty_hint),
+                )
+                else -> {
+                    LocationFilterRow(selected = state.filter, onSelect = onFilterChange)
+                    if (state.items.isEmpty()) {
+                        EmptyState(title = stringResource(emptyPlaceRes(state.filter)))
+                    } else {
+                        LazyColumn(contentPadding = PaddingValues(bottom = 88.dp)) {
+                            items(state.items, key = { it.batch.id }) { item ->
+                                InventoryRow(item = item, onClick = { onOpenBatch(item.batch.id) })
+                            }
+                        }
+                    }
+                }
             }
         }
     }
+}
+
+/** Chips "Vše / Lednice / Mrazák / Spíž"; null means all places. */
+@Composable
+private fun LocationFilterRow(selected: Location?, onSelect: (Location?) -> Unit) {
+    Row(
+        modifier = Modifier
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterChip(
+            selected = selected == null,
+            onClick = { onSelect(null) },
+            label = { Text(stringResource(R.string.filter_all)) },
+        )
+        Location.entries.forEach { location ->
+            FilterChip(
+                selected = selected == location,
+                onClick = { onSelect(location) },
+                label = { Text(stringResource(location.labelRes())) },
+            )
+        }
+    }
+}
+
+@StringRes
+private fun emptyPlaceRes(filter: Location?): Int = when (filter) {
+    Location.FRIDGE -> R.string.inventory_empty_fridge
+    Location.FREEZER -> R.string.inventory_empty_freezer
+    Location.PANTRY -> R.string.inventory_empty_pantry
+    null -> R.string.inventory_empty_title
 }
