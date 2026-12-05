@@ -59,4 +59,14 @@
     <string name="consume_title">Kolik kusů?</string>
     <string name="delete_title">Smazat zásobu?</string>
     <string name="delete_text">Pro zásoby přidané omylem. Do statistik se nezapočítá.</string>
+
+    <string name="settings_threshold_title">Upozornit předem</string>
+    <string name="settings_threshold_hint">Kolik dní před datem se zásoba označí jako brzy prošlá.</string>
+    <plurals name="settings_days">
+        <item quantity="one">%d den</item>
+        <item quantity="few">%d dny</item>
+        <item quantity="many">%d dne</item>
+        <item quantity="other">%d dní</item>
+    </plurals>
+    <string name="settings_data_source">Data: Open Food Facts (ODbL)</string>
 </resources>

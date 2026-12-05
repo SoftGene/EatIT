@@ -2,7 +2,6 @@ package cz.ap7mt.eatit
 
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.SemanticsNodeInteraction
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -75,7 +74,7 @@ class NavigationTest {
         composeRule.onNodeWithContentDescription(str(R.string.action_settings)).performClick()
 
         composeRule.onNodeWithText(str(R.string.screen_settings)).assertIsDisplayed()
-        composeRule.onAllNodes(isSelectable()).assertCountEquals(0)
+        tab(R.string.tab_inventory).assertDoesNotExist()
 
         composeRule.onNodeWithContentDescription(str(R.string.action_back)).performClick()
 

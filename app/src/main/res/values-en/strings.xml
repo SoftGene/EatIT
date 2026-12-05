@@ -57,4 +57,12 @@
     <string name="consume_title">How many?</string>
     <string name="delete_title">Delete this item?</string>
     <string name="delete_text">For items added by mistake. It won\'t count in statistics.</string>
+
+    <string name="settings_threshold_title">Warn in advance</string>
+    <string name="settings_threshold_hint">How many days before the date an item is marked as expiring soon.</string>
+    <plurals name="settings_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="settings_data_source">Data: Open Food Facts (ODbL)</string>
 </resources>
