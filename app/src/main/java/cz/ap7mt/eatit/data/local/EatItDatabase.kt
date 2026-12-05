@@ -21,6 +21,10 @@ import cz.ap7mt.eatit.data.local.entity.ShoppingItemEntity
 @TypeConverters(Converters::class)
 abstract class EatItDatabase : RoomDatabase() {
 
+    abstract fun productDao(): ProductDao
+
+    abstract fun batchDao(): BatchDao
+
     companion object {
         const val NAME = "eatit.db"
     }
