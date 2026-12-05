@@ -69,4 +69,61 @@ class ExpiryDateParserTest {
     fun picksLatestOfSeveralDates() {
         assertEquals(date(2026, 12, 15), parse("01.12.2026 15.12.2026"))
     }
+
+    // --- Task 10: month/year, OCR noise, year range ---
+
+    @Test
+    fun monthAndYearGiveLastDayOfMonth() {
+        assertEquals(date(2027, 3, 31), parse("03/2027"))
+    }
+
+    @Test
+    fun monthAndYearWithDot() {
+        assertEquals(date(2027, 3, 31), parse("03.2027"))
+    }
+
+    @Test
+    fun monthAndTwoDigitYearWithSlashInLeapYear() {
+        assertEquals(date(2028, 2, 29), parse("02/28"))
+    }
+
+    @Test
+    fun februaryOfCommonYearHas28Days() {
+        assertEquals(date(2027, 2, 28), parse("02/2027"))
+    }
+
+    @Test
+    fun readsCapitalLetterOAsZero() {
+        assertEquals(date(2027, 3, 12), parse("12.O3.2O27"))
+    }
+
+    @Test
+    fun readsSmallLetterOAsZero() {
+        assertEquals(date(2027, 10, 31), parse("1o/2o27"))
+    }
+
+    @Test
+    fun rejectsYearTooFarInThePast() {
+        assertNull(parse("12.03.2019"))
+    }
+
+    @Test
+    fun acceptsLastYear() {
+        assertEquals(date(2025, 3, 12), parse("12.03.2025"))
+    }
+
+    @Test
+    fun acceptsTenYearsAhead() {
+        assertEquals(date(2036, 12, 31), parse("31.12.2036"))
+    }
+
+    @Test
+    fun rejectsYearMoreThanTenYearsAhead() {
+        assertNull(parse("01.01.2037"))
+    }
+
+    @Test
+    fun ignoresPricesAndVolumes() {
+        assertNull(parse("Objem 1.25 l, cena 12.30 Kč"))
+    }
 }
