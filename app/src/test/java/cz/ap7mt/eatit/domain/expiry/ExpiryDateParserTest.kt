@@ -126,4 +126,49 @@ class ExpiryDateParserTest {
     fun ignoresPricesAndVolumes() {
         assertNull(parse("Objem 1.25 l, cena 12.30 Kč"))
     }
+
+    // --- Task 11: keywords ---
+
+    @Test
+    fun prefersDateAfterKeywordOverLaterDate() {
+        assertEquals(date(2027, 1, 10), parse("EXP 10.01.2027 LOT 15.03.2027"))
+    }
+
+    @Test
+    fun keywordIgnoresCaseAndDiacritics() {
+        assertEquals(date(2027, 1, 10), parse("MINIMÁLNÍ TRVANLIVOST DO: 10.01.2027 L: 15.03.2027"))
+    }
+
+    @Test
+    fun usesFirstKeywordWhenThereAreSeveral() {
+        assertEquals(
+            date(2026, 12, 5),
+            parse("Spotřebujte do: 05.12.2026 Min. trvanlivost: 20.01.2027"),
+        )
+    }
+
+    @Test
+    fun skipsInvalidDateAfterKeyword() {
+        assertEquals(date(2027, 3, 12), parse("DMT 31.02.2027 12.03.2027 15.06.2027"))
+    }
+
+    @Test
+    fun keywordWorksWithMonthAndYear() {
+        assertEquals(date(2027, 3, 31), parse("Best before 03/2027 L 15.08.2027"))
+    }
+
+    @Test
+    fun keywordWorksWithOcrNoise() {
+        assertEquals(date(2027, 1, 10), parse("EXP 1O.O1.2O27 L 15.03.2027"))
+    }
+
+    @Test
+    fun keywordMustBeWholeWord() {
+        assertEquals(date(2026, 12, 15), parse("Expedice 01.12.2026 / 15.12.2026"))
+    }
+
+    @Test
+    fun fallsBackToLatestDateWhenNothingFollowsKeyword() {
+        assertEquals(date(2027, 3, 12), parse("15.01.2027 12.03.2027 MHD"))
+    }
 }

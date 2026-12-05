@@ -1,5 +1,6 @@
 package cz.ap7mt.eatit.domain.expiry
 
+import java.text.Normalizer
 import java.time.DateTimeException
 import java.time.LocalDate
 import java.time.YearMonth
@@ -23,6 +24,25 @@ object ExpiryDateParser {
     // 03/27 — slash only, so prices (12.30) and volumes (1.25) are not dates
     private val MONTH_YEAR_SHORT = Regex("""(?<!\d)(\d{1,2})\s*/\s*(\d{2})(?!\d)""")
 
+    // Written in lower case without diacritics: the text is folded the same way.
+    private val KEYWORDS = listOf(
+        "spotrebujte do",
+        "minimalni trvanlivost",
+        "min. trvanlivost",
+        "mhd",
+        "dmt",
+        "best before",
+        "use by",
+        "exp",
+    )
+
+    // Whole words only: no letter right before or right after the keyword.
+    private val KEYWORD = Regex(
+        KEYWORDS.joinToString(separator = "|", prefix = "(?<![a-z])(?:", postfix = ")(?![a-z])") { keyword ->
+            keyword.split(" ").joinToString("""\s*""") { word -> Regex.escape(word) }
+        }
+    )
+
     /** A valid date found in the text and the position where it starts. */
     private class Candidate(val date: LocalDate, val start: Int)
 
@@ -30,7 +50,17 @@ object ExpiryDateParser {
         val normalized = OCR_ZERO.replace(text, "0")
         val validYears = (today.year - 1)..(today.year + 10)
         val candidates = findCandidates(normalized).filter { it.date.year in validYears }
-        return candidates.maxOfOrNull { it.date }
+        if (candidates.isEmpty()) return null
+
+        // Positions in the folded text match the normalized text: folding keeps the length.
+        val keyword = KEYWORD.find(foldForSearch(normalized))
+        if (keyword != null) {
+            val afterKeyword = candidates
+                .filter { it.start > keyword.range.last }
+                .minByOrNull { it.start }
+            if (afterKeyword != null) return afterKeyword.date
+        }
+        return candidates.maxOf { it.date }
     }
 
     private fun findCandidates(text: String): List<Candidate> {
@@ -58,6 +88,17 @@ object ExpiryDateParser {
                 ?.let { candidates += Candidate(it, match.range.first) }
         }
         return candidates
+    }
+
+    /**
+     * Lower case without diacritics, one output character per input character:
+     * "MINIMÁLNÍ" becomes "minimalni".
+     */
+    private fun foldForSearch(text: String): String = buildString(text.length) {
+        for (char in text) {
+            val base = Normalizer.normalize(char.toString(), Normalizer.Form.NFD).first()
+            append(base.lowercaseChar())
+        }
     }
 
     /** "27" means 2027; four-digit years stay as they are. */
