@@ -35,4 +35,19 @@
     <string name="inventory_empty_fridge">Nothing in the fridge</string>
     <string name="inventory_empty_freezer">Nothing in the freezer</string>
     <string name="inventory_empty_pantry">Nothing in the pantry</string>
+
+    <string name="screen_add_batch">Add item</string>
+    <string name="screen_edit_batch">Edit item</string>
+    <string name="form_name">Name</string>
+    <string name="form_change_product">Change product</string>
+    <string name="form_location">Place</string>
+    <string name="form_count">Count</string>
+    <string name="form_decrease">Decrease</string>
+    <string name="form_increase">Increase</string>
+    <string name="form_expiry">Use by</string>
+    <string name="form_pick_date">Pick a date</string>
+    <string name="form_clear_date">Clear date</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
 </resources>

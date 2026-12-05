@@ -12,11 +12,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -32,6 +35,7 @@ import cz.ap7mt.eatit.ui.components.labelRes
 fun InventoryScreen(
     onOpenSettings: () -> Unit,
     onOpenBatch: (Long) -> Unit,
+    onAddBatch: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: InventoryViewModel = hiltViewModel(),
 ) {
@@ -41,6 +45,7 @@ fun InventoryScreen(
         onFilterChange = viewModel::setFilter,
         onOpenSettings = onOpenSettings,
         onOpenBatch = onOpenBatch,
+        onAddBatch = onAddBatch,
         modifier = modifier,
     )
 }
@@ -52,11 +57,17 @@ private fun InventoryContent(
     onFilterChange: (Location?) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenBatch: (Long) -> Unit,
+    onAddBatch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier,
         topBar = { TopLevelTopBar(titleRes = R.string.tab_inventory, onOpenSettings = onOpenSettings) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onAddBatch) {
+                Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.screen_add_batch))
+            }
+        },
     ) { innerPadding ->
         Column(
             Modifier

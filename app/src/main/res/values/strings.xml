@@ -37,4 +37,19 @@
     <string name="inventory_empty_fridge">V lednici nic není</string>
     <string name="inventory_empty_freezer">V mrazáku nic není</string>
     <string name="inventory_empty_pantry">Ve spíži nic není</string>
+
+    <string name="screen_add_batch">Přidat zásobu</string>
+    <string name="screen_edit_batch">Upravit zásobu</string>
+    <string name="form_name">Název</string>
+    <string name="form_change_product">Změnit produkt</string>
+    <string name="form_location">Místo</string>
+    <string name="form_count">Počet</string>
+    <string name="form_decrease">Ubrat</string>
+    <string name="form_increase">Přidat</string>
+    <string name="form_expiry">Spotřebovat do</string>
+    <string name="form_pick_date">Vybrat datum</string>
+    <string name="form_clear_date">Smazat datum</string>
+    <string name="action_save">Uložit</string>
+    <string name="action_cancel">Zrušit</string>
+    <string name="action_ok">OK</string>
 </resources>

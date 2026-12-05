@@ -7,6 +7,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import cz.ap7mt.eatit.ui.batch.BatchDetailScreen
+import cz.ap7mt.eatit.ui.batch.BatchFormScreen
 import cz.ap7mt.eatit.ui.inventory.InventoryScreen
 import cz.ap7mt.eatit.ui.shopping.ShoppingScreen
 import cz.ap7mt.eatit.ui.stats.StatsScreen
@@ -31,6 +32,7 @@ fun EatItNavHost(
             InventoryScreen(
                 onOpenSettings = openSettings,
                 onOpenBatch = { batchId -> navController.navigate(BatchDetailRoute(batchId)) },
+                onAddBatch = { navController.navigate(AddBatchRoute()) },
             )
         }
         composable<ShoppingRoute> {
@@ -45,6 +47,13 @@ fun EatItNavHost(
         composable<BatchDetailRoute> { backStackEntry ->
             val route = backStackEntry.toRoute<BatchDetailRoute>()
             BatchDetailScreen(batchId = route.batchId, onBack = goBack)
+        }
+        // Both form routes use one screen; BatchFormViewModel reads batchId / barcode itself.
+        composable<AddBatchRoute> {
+            BatchFormScreen(onBack = goBack, onDone = goBack)
+        }
+        composable<EditBatchRoute> {
+            BatchFormScreen(onBack = goBack, onDone = goBack)
         }
     }
 }
