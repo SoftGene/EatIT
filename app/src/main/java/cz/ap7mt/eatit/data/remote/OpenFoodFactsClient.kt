@@ -18,13 +18,13 @@ class UserAgentInterceptor(private val userAgent: String) : Interceptor {
 fun openFoodFactsUserAgent(versionName: String, contactUrl: String): String = "EatIT/$versionName ($contactUrl)"
 
 /** OFF answers carry many keys we do not ask for or use; they are skipped, not an error. */
-private val json = Json { ignoreUnknownKeys = true }
+val openFoodFactsJson = Json { ignoreUnknownKeys = true }
 
 /** Builds the API on top of [client]; tests pass the address of their local server as [baseUrl]. */
 fun createOpenFoodFactsApi(baseUrl: String, client: OkHttpClient): OpenFoodFactsApi =
     Retrofit.Builder()
         .baseUrl(baseUrl)
         .client(client)
-        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .addConverterFactory(openFoodFactsJson.asConverterFactory("application/json".toMediaType()))
         .build()
         .create(OpenFoodFactsApi::class.java)
