@@ -4,6 +4,7 @@ import cz.ap7mt.eatit.domain.model.Batch
 import cz.ap7mt.eatit.domain.model.ConsumptionKind
 import cz.ap7mt.eatit.domain.model.Location
 import cz.ap7mt.eatit.domain.model.Product
+import cz.ap7mt.eatit.domain.model.ProductLookup
 import cz.ap7mt.eatit.domain.model.ProductSource
 import cz.ap7mt.eatit.domain.model.Settings
 import cz.ap7mt.eatit.domain.repository.InventoryRepository
@@ -69,6 +70,20 @@ class FakeProductRepository : ProductRepository {
     override suspend fun getById(id: Long): Product? = products.find { it.id == id }
 
     override suspend fun findByBarcode(barcode: String): Product? = products.find { it.barcode == barcode }
+
+    /** What Open Food Facts "answers" for a barcode that is not in [products]; NotFound by default. */
+    val remote = mutableMapOf<String, ProductLookup>()
+
+    /** Barcodes passed to lookUp, in order. */
+    val lookedUp = mutableListOf<String>()
+
+    override suspend fun lookUp(barcode: String): ProductLookup {
+        lookedUp += barcode
+        findByBarcode(barcode)?.let { return ProductLookup.Found(it) }
+        val answer = remote[barcode] ?: ProductLookup.NotFound
+        if (answer is ProductLookup.Found) products += answer.product
+        return answer
+    }
 
     override suspend fun findManualByName(name: String): Product? =
         products.find { it.barcode == null && it.name.equals(name, ignoreCase = true) }

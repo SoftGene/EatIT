@@ -2,6 +2,7 @@ package cz.ap7mt.eatit.data.local
 
 import androidx.room.Dao
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import cz.ap7mt.eatit.data.local.entity.ProductEntity
 
@@ -10,6 +11,10 @@ interface ProductDao {
 
     @Insert
     suspend fun insert(product: ProductEntity): Long
+
+    /** Returns -1 instead of failing when a product with the same barcode is already there. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfAbsent(product: ProductEntity): Long
 
     @Query("SELECT * FROM products WHERE id = :id")
     suspend fun findById(id: Long): ProductEntity?
