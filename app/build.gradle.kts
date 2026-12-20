@@ -30,9 +30,13 @@ android {
 
     buildTypes {
         release {
+            // R8 shrinks, optimises and obfuscates the whole app (our code and every library),
+            // and unused resources are removed. Libraries bring their own keep rules
+            // (Retrofit, OkHttp, kotlinx.serialization, Room, Hilt), so no rules file is needed.
+            isMinifyEnabled = true
+            isShrinkResources = true
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
