@@ -37,6 +37,13 @@
     <string name="inventory_empty_freezer">V mrazáku nic není</string>
     <string name="inventory_empty_pantry">Ve spíži nic není</string>
 
+    <string name="add_enter_barcode">Zadat čárový kód</string>
+    <string name="add_manually">Přidat ručně</string>
+    <string name="barcode_dialog_title">Čárový kód</string>
+    <string name="barcode_dialog_label">Číslice pod čárovým kódem</string>
+    <string name="barcode_dialog_hint">8, 12 nebo 13 číslic</string>
+    <string name="action_find">Hledat</string>
+
     <string name="screen_add_batch">Přidat zásobu</string>
     <string name="screen_edit_batch">Upravit zásobu</string>
     <string name="form_name">Název</string>
@@ -48,6 +55,11 @@
     <string name="form_expiry">Spotřebovat do</string>
     <string name="form_pick_date">Vybrat datum</string>
     <string name="form_clear_date">Smazat datum</string>
+    <string name="form_barcode">Čárový kód %1$s</string>
+    <string name="lookup_not_found">Produkt nebyl nalezen</string>
+    <string name="lookup_no_connection">Bez připojení — zadej produkt ručně</string>
+    <string name="lookup_rate_limited">Příliš mnoho požadavků</string>
+    <string name="lookup_failed">Něco se pokazilo</string>
     <string name="action_save">Uložit</string>
     <string name="action_cancel">Zrušit</string>
     <string name="action_ok">OK</string>

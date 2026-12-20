@@ -2,6 +2,8 @@ package cz.ap7mt.eatit.ui.batch
 
 import androidx.lifecycle.SavedStateHandle
 import cz.ap7mt.eatit.domain.model.Location
+import cz.ap7mt.eatit.domain.model.ProductLookup
+import cz.ap7mt.eatit.domain.model.ProductSource
 import cz.ap7mt.eatit.testing.FakeInventoryRepository
 import cz.ap7mt.eatit.testing.FakeInventoryRepository.AddedBatch
 import cz.ap7mt.eatit.testing.FakeProductRepository
@@ -149,6 +151,75 @@ class BatchFormViewModelTest {
         vm.save()
 
         assertEquals("123456", products.products.single().barcode)
+    }
+
+    @Test
+    fun barcodeFoundOnOpenFoodFactsFillsProduct() {
+        val juice = product(id = 7, name = "Pomerančová šťáva", barcode = "8590014818781", brand = "Hello",
+            source = ProductSource.OPEN_FOOD_FACTS)
+        products.remote["8590014818781"] = ProductLookup.Found(juice)
+
+        val state = viewModel(addRoute("8590014818781")).uiState.value
+
+        assertEquals(listOf("8590014818781"), products.lookedUp)
+        assertEquals(juice, state.product)
+        assertNull(state.lookupError)
+        assertFalse(state.isLoading)
+    }
+
+    @Test
+    fun unknownBarcodeSaysNotFoundAndKeepsBarcode() {
+        val state = viewModel(addRoute("123456")).uiState.value
+
+        assertNull(state.product)
+        assertEquals(LookupError.NOT_FOUND, state.lookupError)
+        assertEquals("123456", state.barcode)
+    }
+
+    @Test
+    fun lookupFailuresHaveTheirMessages() {
+        val cases = mapOf(
+            ProductLookup.NoConnection to LookupError.NO_CONNECTION,
+            ProductLookup.RateLimited to LookupError.RATE_LIMITED,
+            ProductLookup.ServerError to LookupError.OTHER,
+            ProductLookup.ParseError to LookupError.OTHER,
+        )
+        cases.forEach { (answer, expected) ->
+            products.remote["111"] = answer
+
+            val state = viewModel(addRoute("111")).uiState.value
+
+            assertEquals("for $answer", expected, state.lookupError)
+            assertNull(state.product)
+        }
+    }
+
+    @Test
+    fun shownLookupErrorIsCleared() {
+        val vm = viewModel(addRoute("123456"))
+
+        vm.lookupErrorShown()
+
+        assertNull(vm.uiState.value.lookupError)
+    }
+
+    @Test
+    fun formWithoutBarcodeDoesNotLookUp() {
+        val state = viewModel().uiState.value
+
+        assertTrue(products.lookedUp.isEmpty())
+        assertNull(state.barcode)
+        assertNull(state.lookupError)
+    }
+
+    @Test
+    fun restoredDraftDoesNotLookUpAgain() {
+        // After process death the draft is in SavedStateHandle next to the route argument.
+        val vm = viewModel(SavedStateHandle(mapOf("barcode" to "123456", "form_count" to 3, "form_name" to "Sýr")))
+
+        assertTrue(products.lookedUp.isEmpty())
+        assertEquals("Sýr", vm.uiState.value.name)
+        assertEquals(3, vm.uiState.value.count)
     }
 
     @Test

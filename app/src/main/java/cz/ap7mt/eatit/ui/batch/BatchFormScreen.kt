@@ -1,7 +1,9 @@
 package cz.ap7mt.eatit.ui.batch
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +14,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,8 +72,20 @@ fun BatchFormScreen(
         if (state.isDone) onDone()
     }
 
+    // Why the barcode gave no product. The ViewModel forgets it only after the snackbar is gone:
+    // clearing it earlier would change the effect key and cancel the snackbar at once.
+    val snackbarHostState = remember { SnackbarHostState() }
+    val lookupMessage = state.lookupError?.let { stringResource(it.messageRes()) }
+    LaunchedEffect(lookupMessage) {
+        if (lookupMessage != null) {
+            snackbarHostState.showSnackbar(lookupMessage)
+            viewModel.lookupErrorShown()
+        }
+    }
+
     BatchFormContent(
         state = state,
+        snackbarHostState = snackbarHostState,
         onBack = onBack,
         onNameChange = viewModel::onNameChange,
         onPickSuggestion = viewModel::pickSuggestion,
@@ -84,6 +102,7 @@ fun BatchFormScreen(
 @Composable
 private fun BatchFormContent(
     state: BatchFormUiState,
+    snackbarHostState: SnackbarHostState,
     onBack: () -> Unit,
     onNameChange: (String) -> Unit,
     onPickSuggestion: (Product) -> Unit,
@@ -99,7 +118,15 @@ private fun BatchFormContent(
     Scaffold(
         modifier = modifier,
         topBar = { BackTopBar(title = title, onBack = onBack) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
+        if (state.isLoading) {
+            // Looking the barcode up can take a few seconds on a slow network.
+            Box(Modifier.padding(innerPadding).fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            return@Scaffold
+        }
         Column(
             modifier = Modifier
                 .padding(innerPadding)
@@ -109,8 +136,6 @@ private fun BatchFormContent(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            if (state.isLoading) return@Column
-
             ProductSection(state, onNameChange, onPickSuggestion, onChangeProduct)
 
             SectionLabel(R.string.form_location)
@@ -167,6 +192,14 @@ private fun ProductSection(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
+            // An unknown barcode is saved with the new product, so the user sees it is not lost.
+            state.barcode?.let { code ->
+                Text(
+                    stringResource(R.string.form_barcode, code),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
             state.suggestions.forEach { suggestion ->
                 ListItem(
                     modifier = Modifier.clickable { onPickSuggestion(suggestion) },
@@ -239,3 +272,11 @@ private fun ExpiryField(date: LocalDate?, onChange: (LocalDate?) -> Unit) {
 }
 
 private const val MILLIS_PER_DAY = 24 * 60 * 60 * 1000L
+
+@StringRes
+private fun LookupError.messageRes(): Int = when (this) {
+    LookupError.NOT_FOUND -> R.string.lookup_not_found
+    LookupError.NO_CONNECTION -> R.string.lookup_no_connection
+    LookupError.RATE_LIMITED -> R.string.lookup_rate_limited
+    LookupError.OTHER -> R.string.lookup_failed
+}

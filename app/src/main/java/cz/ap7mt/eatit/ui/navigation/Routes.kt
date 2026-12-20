@@ -17,7 +17,7 @@ object SettingsRoute
 @Serializable
 data class BatchDetailRoute(val batchId: Long)
 
-/** New batch; [barcode] comes from the scanner (block 4), null when adding by hand. */
+/** New batch; [barcode] is typed or scanned and looked up by the form, null when adding by hand. */
 @Serializable
 data class AddBatchRoute(val barcode: String? = null)
 

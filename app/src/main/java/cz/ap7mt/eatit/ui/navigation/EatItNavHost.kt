@@ -31,7 +31,8 @@ fun EatItNavHost(
             InventoryScreen(
                 onOpenSettings = openSettings,
                 onOpenBatch = { batchId -> navController.navigate(BatchDetailRoute(batchId)) },
-                onAddBatch = { navController.navigate(AddBatchRoute()) },
+                onAddManually = { navController.navigate(AddBatchRoute()) },
+                onAddByBarcode = { code -> navController.navigate(AddBatchRoute(barcode = code)) },
             )
         }
         composable<ShoppingRoute> {

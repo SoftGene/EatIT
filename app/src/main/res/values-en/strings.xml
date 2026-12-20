@@ -35,6 +35,13 @@
     <string name="inventory_empty_freezer">Nothing in the freezer</string>
     <string name="inventory_empty_pantry">Nothing in the pantry</string>
 
+    <string name="add_enter_barcode">Enter barcode</string>
+    <string name="add_manually">Add manually</string>
+    <string name="barcode_dialog_title">Barcode</string>
+    <string name="barcode_dialog_label">Digits under the barcode</string>
+    <string name="barcode_dialog_hint">8, 12 or 13 digits</string>
+    <string name="action_find">Find</string>
+
     <string name="screen_add_batch">Add item</string>
     <string name="screen_edit_batch">Edit item</string>
     <string name="form_name">Name</string>
@@ -46,6 +53,11 @@
     <string name="form_expiry">Use by</string>
     <string name="form_pick_date">Pick a date</string>
     <string name="form_clear_date">Clear date</string>
+    <string name="form_barcode">Barcode %1$s</string>
+    <string name="lookup_not_found">Product not found</string>
+    <string name="lookup_no_connection">No connection — enter the product manually</string>
+    <string name="lookup_rate_limited">Too many requests</string>
+    <string name="lookup_failed">Something went wrong</string>
     <string name="action_save">Save</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_ok">OK</string>

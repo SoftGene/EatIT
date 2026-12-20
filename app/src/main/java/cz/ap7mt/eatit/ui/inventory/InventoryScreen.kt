@@ -18,6 +18,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,19 +38,47 @@ import cz.ap7mt.eatit.ui.components.labelRes
 fun InventoryScreen(
     onOpenSettings: () -> Unit,
     onOpenBatch: (Long) -> Unit,
-    onAddBatch: () -> Unit,
+    onAddManually: () -> Unit,
+    onAddByBarcode: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: InventoryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Which of the "+" windows is open; kept across rotation.
+    var showMenu by rememberSaveable { mutableStateOf(false) }
+    var showBarcodeDialog by rememberSaveable { mutableStateOf(false) }
+
     InventoryContent(
         state = state,
         onFilterChange = viewModel::setFilter,
         onOpenSettings = onOpenSettings,
         onOpenBatch = onOpenBatch,
-        onAddBatch = onAddBatch,
+        onAddBatch = { showMenu = true },
         modifier = modifier,
     )
+
+    if (showMenu) {
+        AddBatchSheet(
+            onDismiss = { showMenu = false },
+            onEnterBarcode = {
+                showMenu = false
+                showBarcodeDialog = true
+            },
+            onAddManually = {
+                showMenu = false
+                onAddManually()
+            },
+        )
+    }
+    if (showBarcodeDialog) {
+        BarcodeDialog(
+            onDismiss = { showBarcodeDialog = false },
+            onConfirm = { code ->
+                showBarcodeDialog = false
+                onAddByBarcode(code)
+            },
+        )
+    }
 }
 
 /** The screen itself: draws [state] and reports clicks, knows nothing about the ViewModel. */

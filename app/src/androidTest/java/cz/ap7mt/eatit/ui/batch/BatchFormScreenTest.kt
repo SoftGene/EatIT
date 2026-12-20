@@ -39,6 +39,7 @@ class BatchFormScreenTest {
     fun openForm() {
         hiltRule.inject()
         composeRule.onNodeWithContentDescription(str(R.string.screen_add_batch)).performClick()
+        composeRule.onNodeWithText(str(R.string.add_manually)).performClick()
     }
 
     private fun str(@StringRes id: Int, vararg args: Any): String = composeRule.activity.getString(id, *args)

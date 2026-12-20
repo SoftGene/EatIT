@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.ap7mt.eatit.domain.model.Location
 import cz.ap7mt.eatit.domain.model.Product
+import cz.ap7mt.eatit.domain.model.ProductLookup
 import cz.ap7mt.eatit.domain.repository.InventoryRepository
 import cz.ap7mt.eatit.domain.repository.ProductRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,11 +37,18 @@ data class BatchFormUiState(
     val isSaving: Boolean = false,
     /** The batch was saved (or the edited batch no longer exists): the screen closes. */
     val isDone: Boolean = false,
+    /** The barcode the form was opened with; saved with a new product if it is not known. */
+    val barcode: String? = null,
+    /** Why the barcode gave no product; shown once in a snackbar, then cleared. */
+    val lookupError: LookupError? = null,
 ) {
     val canSave: Boolean
         get() = !isLoading && !isSaving && count in BatchFormViewModel.COUNT_RANGE &&
             (product != null || name.isNotBlank())
 }
+
+/** The snackbar messages: server and parse errors are both "something went wrong". */
+enum class LookupError { NOT_FOUND, NO_CONNECTION, RATE_LIMITED, OTHER }
 
 @HiltViewModel
 class BatchFormViewModel @Inject constructor(
@@ -54,7 +62,7 @@ class BatchFormViewModel @Inject constructor(
     private val barcode: String? = savedStateHandle[ARG_BARCODE]
 
     private val _uiState = MutableStateFlow(
-        BatchFormUiState(isLoading = batchId != null || barcode != null, isEdit = batchId != null)
+        BatchFormUiState(isLoading = batchId != null || barcode != null, isEdit = batchId != null, barcode = barcode)
     )
     val uiState: StateFlow<BatchFormUiState> = _uiState.asStateFlow()
 
@@ -93,6 +101,8 @@ class BatchFormViewModel @Inject constructor(
     /** "Změnit produkt": drop the product found by barcode and type a name instead. */
     fun changeProduct() = edit { it.copy(product = null, name = "") }
 
+    fun lookupErrorShown() = _uiState.update { it.copy(lookupError = null) }
+
     fun setLocation(location: Location) = edit { it.copy(location = location) }
 
     fun increment() = edit { it.copy(count = (it.count + 1).coerceAtMost(COUNT_RANGE.last)) }
@@ -128,7 +138,7 @@ class BatchFormViewModel @Inject constructor(
         return productRepository.createManual(name, newBarcode).id
     }
 
-    /** First start: load the edited batch or the product of the scanned barcode. */
+    /** First start: load the edited batch or look up the product of the scanned or typed barcode. */
     private suspend fun loadStart() {
         if (batchId != null) {
             val batch = inventoryRepository.observeBatch(batchId).first()
@@ -145,10 +155,24 @@ class BatchFormViewModel @Inject constructor(
                     expiryDate = batch.expiryDate,
                 )
             }
-        } else {
-            val found = barcode?.let { productRepository.findByBarcode(it) }
-            edit { it.copy(isLoading = false, product = found) }
+        } else if (barcode != null) {
+            val result = productRepository.lookUp(barcode)
+            edit {
+                it.copy(
+                    isLoading = false,
+                    product = (result as? ProductLookup.Found)?.product,
+                    lookupError = result.toLookupError(),
+                )
+            }
         }
+    }
+
+    private fun ProductLookup.toLookupError(): LookupError? = when (this) {
+        is ProductLookup.Found -> null
+        ProductLookup.NotFound -> LookupError.NOT_FOUND
+        ProductLookup.NoConnection -> LookupError.NO_CONNECTION
+        ProductLookup.RateLimited -> LookupError.RATE_LIMITED
+        ProductLookup.ServerError, ProductLookup.ParseError -> LookupError.OTHER
     }
 
     /** After the process was killed: the draft is still in SavedStateHandle. */
