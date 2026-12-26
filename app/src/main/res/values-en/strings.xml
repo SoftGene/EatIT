@@ -94,6 +94,15 @@
     <string name="delete_title">Delete this item?</string>
     <string name="delete_text">For items added by mistake. It won\'t count in statistics.</string>
 
+    <string name="stats_last_30_days">30 days</string>
+    <plurals name="stats_pieces">
+        <item quantity="one">%d piece</item>
+        <item quantity="other">%d pieces</item>
+    </plurals>
+    <string name="stats_thrown_share">Share thrown away</string>
+    <string name="stats_top_thrown">Thrown away most often</string>
+    <string name="stats_empty">No data yet</string>
+
     <string name="settings_threshold_title">Warn in advance</string>
     <string name="settings_threshold_hint">How many days before the date an item is marked as expiring soon.</string>
     <plurals name="settings_days">

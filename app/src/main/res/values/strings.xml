@@ -96,6 +96,17 @@
     <string name="delete_title">Smazat zásobu?</string>
     <string name="delete_text">Pro zásoby přidané omylem. Do statistik se nezapočítá.</string>
 
+    <string name="stats_last_30_days">30 dní</string>
+    <plurals name="stats_pieces">
+        <item quantity="one">%d kus</item>
+        <item quantity="few">%d kusy</item>
+        <item quantity="many">%d kusu</item>
+        <item quantity="other">%d kusů</item>
+    </plurals>
+    <string name="stats_thrown_share">Podíl vyhozeného</string>
+    <string name="stats_top_thrown">Nejčastěji vyhazované</string>
+    <string name="stats_empty">Zatím žádná data</string>
+
     <string name="settings_threshold_title">Upozornit předem</string>
     <string name="settings_threshold_hint">Kolik dní před datem se zásoba označí jako brzy prošlá.</string>
     <plurals name="settings_days">
