@@ -23,6 +23,7 @@ testRules = "1.7.0"
 mlkitBarcode = "17.3.0"
 mlkitText = "16.0.1"
 work = "2.12.0"
+splashscreen = "1.2.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -69,6 +70,7 @@ androidx-work-runtime = { group = "androidx.work", name = "work-runtime", versio
 androidx-work-testing = { group = "androidx.work", name = "work-testing", version.ref = "work" }
 androidx-hilt-work = { group = "androidx.hilt", name = "hilt-work", version.ref = "hiltAndroidx" }
 androidx-hilt-compiler = { group = "androidx.hilt", name = "hilt-compiler", version.ref = "hiltAndroidx" }
+androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashscreen" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

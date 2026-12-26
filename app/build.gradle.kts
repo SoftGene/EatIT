@@ -107,4 +107,5 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
     androidTestImplementation(libs.androidx.work.testing)
+    implementation(libs.androidx.core.splashscreen)
 }
