@@ -26,7 +26,7 @@ Závažnost = co útočník získá × jak snadno.
 | 11 | Task hijacking | `minSdk` 26 zahrnuje Android 8–10, kde útok existuje. `launchMode`, `taskAffinity` ani `allowTaskReparenting` nejsou nastavené. | nízká | viz [bod 11](#11-task-hijacking) | přijaté riziko |
 | 12 | Nezabezpečený deep link | Netýká se: žádný intent filter s `VIEW`. Navigation cizí odkaz nepřijme (vyzkoušeno). | N/A | – | ok |
 | 13 | Zastaralé závislosti | CameraX přináší `guava` 33.2.1-jre se známou zranitelností CVE-2026-102554. | nízká | vynutit opravenou verzi | k opravě |
-| Z1 | Zálohy | `allowBackup="true"` a oba soubory pravidel jsou nevyplněné šablony: zálohuje se všechno, i do nešifrovaného cloudu. | nízká | vyjmenovat soubory a vyžadovat šifrování | k opravě |
+| Z1 | Zálohy | `allowBackup="true"` a oba soubory pravidel jsou nevyplněné šablony: zálohuje se všechno, i do nešifrovaného cloudu. | nízká | vyjmenované soubory a jen šifrovaný cloud, commit „Back up only the pantry and settings, encrypted“ | **opraveno** |
 | Z2 | Sdílené soubory | Netýká se: aplikace nemá `FileProvider` a žádné soubory nesdílí. | N/A | – | ok |
 | – | Velikost aplikace | 67,3 MB, z toho 61,5 MB nativní knihovny ML Kitu pro čtyři architektury. | N/A | viz [velikost](#velikost-aplikace) | odloženo |
 
@@ -123,6 +123,16 @@ Všech 254 knihoven z `./gradlew :app:dependencies --configuration releaseRuntim
 ### Z1 Zálohy
 
 Vyzkoušeno přes testovací `LocalTransport`: záloha, odinstalace, instalace, obnova. S šifrováním i bez něj se vrátilo všechno: databáze, nastavení, `profileInstalled` i cizí zkušební soubor `databases/other.db`. Do zálohy by se tak dostala i telemetrická databáze ML Kitu. Heslo ani klíč v datech není, proto nízká závažnost.
+
+**Oprava:** `allowBackup` zůstává zapnuté, protože přijít při výměně telefonu o seznam zásob by byla škoda. Oba soubory pravidel teď vyjmenovávají jen databázi `eatit.db` (s `-wal` a `-shm`) a nastavení. Stejná zkouška po opravě na Androidu 17:
+
+| Záloha | Výsledek |
+|---|---|
+| cloud bez šifrování | nevytvoří se |
+| cloud se šifrováním | obnoví se jen databáze a nastavení |
+| přenos přímo do nového telefonu | obnoví se jen databáze a nastavení |
+
+Pravidla pro Android 8–11 (`backup_rules.xml`) mají stejný obsah, ale na zařízení s touto verzí vyzkoušená nejsou. Android 8 navíc podmínku šifrování nezná.
 
 ### Z2 Sdílené soubory
 

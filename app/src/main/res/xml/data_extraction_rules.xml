@@ -1,19 +1,22 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Backup rules for Android 12 and newer; backup_rules.xml says the same for older versions.
+   Only the pantry and the settings are saved: once there is an <include>, everything else
+   (files and databases of the libraries) stays out. The -wal file holds the latest writes.
 -->
 <data-extraction-rules>
-    <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+    <!-- Google Drive: only when the copy is encrypted with the screen lock of the phone. -->
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="database" path="eatit.db" />
+        <include domain="database" path="eatit.db-wal" />
+        <include domain="database" path="eatit.db-shm" />
+        <include domain="file" path="datastore/settings.preferences_pb" />
     </cloud-backup>
-    <!--
+    <!-- From the old phone straight to a new one. -->
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <include domain="database" path="eatit.db" />
+        <include domain="database" path="eatit.db-wal" />
+        <include domain="database" path="eatit.db-shm" />
+        <include domain="file" path="datastore/settings.preferences_pb" />
     </device-transfer>
-    -->
 </data-extraction-rules>
