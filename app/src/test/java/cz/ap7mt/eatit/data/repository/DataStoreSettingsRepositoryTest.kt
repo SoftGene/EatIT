@@ -11,6 +11,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.time.LocalDate
 
 class DataStoreSettingsRepositoryTest {
 
@@ -24,7 +25,7 @@ class DataStoreSettingsRepositoryTest {
 
     @Test
     fun defaultsBeforeAnythingIsSaved() = runTest {
-        assertEquals(Settings(notificationsEnabled = false, thresholdDays = 2), repository().settings.first())
+        assertEquals(Settings(notificationsEnabled = false, thresholdDays = 2, lastDigestDay = null), repository().settings.first())
     }
 
     @Test
@@ -34,6 +35,24 @@ class DataStoreSettingsRepositoryTest {
         repository.setThresholdDays(5)
 
         assertEquals(5, repository.settings.first().thresholdDays)
+    }
+
+    @Test
+    fun enabledNotificationsAreReadBack() = runTest {
+        val repository = repository()
+
+        repository.setNotificationsEnabled(true)
+
+        assertEquals(Settings(notificationsEnabled = true), repository.settings.first())
+    }
+
+    @Test
+    fun lastDigestDayIsReadBack() = runTest {
+        val repository = repository()
+
+        repository.setLastDigestDay(LocalDate.of(2026, 12, 1))
+
+        assertEquals(Settings(lastDigestDay = LocalDate.of(2026, 12, 1)), repository.settings.first())
     }
 
     @Test

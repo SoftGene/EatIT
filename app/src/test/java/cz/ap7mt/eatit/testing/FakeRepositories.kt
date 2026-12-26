@@ -167,4 +167,12 @@ class FakeSettingsRepository : SettingsRepository {
     override suspend fun setThresholdDays(days: Int) {
         state.update { it.copy(thresholdDays = days) }
     }
+
+    override suspend fun setNotificationsEnabled(enabled: Boolean) {
+        state.update { it.copy(notificationsEnabled = enabled) }
+    }
+
+    override suspend fun setLastDigestDay(day: LocalDate) {
+        state.update { it.copy(lastDigestDay = day) }
+    }
 }
