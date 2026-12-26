@@ -59,6 +59,15 @@ class ShoppingViewModelTest {
     }
 
     @Test
+    fun pastedLongTextIsCut() {
+        val vm = viewModel()
+
+        vm.onQueryChange("A".repeat(5_000))
+
+        assertEquals("A".repeat(150), vm.uiState.value.query)
+    }
+
+    @Test
     fun spacesAreNotAdded() {
         val vm = viewModel()
         vm.onQueryChange("   ")

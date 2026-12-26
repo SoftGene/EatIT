@@ -22,7 +22,7 @@ Závažnost = co útočník získá × jak snadno.
 | 7 | SQL injekce | Žádná. Všech 19 dotazů je v `@Query` s parametry. | N/A | – | ok |
 | 8 | Logování osobních údajů | Vlastní kód v release neloguje produkty ani kódy. ML Kit posílá Googlu vlastní telemetrii. | nízká | viz [bod 8](#8-logování-osobních-údajů) | přijaté riziko |
 | 9 | `debuggable` v release | Atribut v manifestu release není. | N/A | – | ok |
-| 10 | Nevalidovaný vstup | Název a značka z Open Food Facts se ukládají bez omezení délky a znaků (`OpenFoodFactsMapper.kt:15–21`). Příliš dlouhý název natrvalo znemožní spuštění aplikace. | **střední** | omezit délku a znaky na vstupu | k opravě |
+| 10 | Nevalidovaný vstup | Název a značka z Open Food Facts se ukládají bez omezení délky a znaků (`OpenFoodFactsMapper.kt:15–21`). Příliš dlouhý název natrvalo znemožní spuštění aplikace. | **střední** | text na vstupu očistit a zkrátit na 150 znaků, commit „Limit product texts from outside“ | **opraveno** |
 | 11 | Task hijacking | `minSdk` 26 zahrnuje Android 8–10, kde útok existuje. `launchMode`, `taskAffinity` ani `allowTaskReparenting` nejsou nastavené. | nízká | viz [bod 11](#11-task-hijacking) | přijaté riziko |
 | 12 | Nezabezpečený deep link | Netýká se: žádný intent filter s `VIEW`. Navigation cizí odkaz nepřijme (vyzkoušeno). | N/A | – | ok |
 | 13 | Zastaralé závislosti | CameraX přináší `guava` 33.2.1-jre se známou zranitelností CVE-2026-102554. | nízká | vynutit opravenou verzi | k opravě |
@@ -94,6 +94,8 @@ Vyzkoušeno na emulátoru s filtrem na proces aplikace: vyhledat kód 3017620422
 | Název psaný rukou, položka nákupního seznamu | jen neprázdný text |
 
 Databázi Open Food Facts může upravit kdokoli. **Vyzkoušeno:** po uložení produktu s názvem o 3 000 000 znacích aplikace spadne s `SQLiteBlobTooBigException: Row too big to fit into CursorWindow` a stejně spadne při každém dalším spuštění. Pomůže jen vymazání dat, tedy ztráta všech zásob. Útočník nic nepřečte a oběť musí naskenovat právě upravený produkt, proto střední závažnost.
+
+**Oprava:** `ProductText.clean` odstraní neviditelné a řídicí znaky (i ty, které obracejí směr textu), spojí řádky a zkrátí název a značku na 150 znaků. Adresa fotky delší než 500 znaků se zahodí. Stejný limit platí pro text psaný nebo vložený do formuláře a nákupního seznamu. Hlídá to pět testů v `OpenFoodFactsMapperTest` a po jednom v `BatchFormViewModelTest` a `ShoppingViewModelTest`; před opravou všech sedm selhalo.
 
 ### 11 Task hijacking
 

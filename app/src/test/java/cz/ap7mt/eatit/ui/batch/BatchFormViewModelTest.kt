@@ -60,6 +60,15 @@ class BatchFormViewModelTest {
     }
 
     @Test
+    fun pastedLongNameIsCut() {
+        val vm = viewModel()
+
+        vm.onNameChange("A".repeat(5_000))
+
+        assertEquals("A".repeat(150), vm.uiState.value.name)
+    }
+
+    @Test
     fun countStaysBetweenOneAndNinetyNine() {
         val vm = viewModel()
 

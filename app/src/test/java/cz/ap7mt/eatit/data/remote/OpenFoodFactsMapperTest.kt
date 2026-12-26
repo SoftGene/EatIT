@@ -111,6 +111,45 @@ class OpenFoodFactsMapperTest {
     }
 
     @Test
+    fun longTextIsCut() {
+        // Anyone can edit Open Food Facts, and a row over 2 MB cannot be read back from the database.
+        val long = "A".repeat(3_000_000)
+        val product = parse("""{"status":1,"product":{"product_name":"$long","brands":"$long"}}""").toProduct("1")
+
+        assertEquals("A".repeat(150), product?.name)
+        assertEquals("A".repeat(150), product?.brand)
+    }
+
+    @Test
+    fun cutDoesNotLeaveHalfOfAnEmoji() {
+        val start = "A".repeat(149)
+
+        assertEquals(start, parse("""{"status":1,"product":{"product_name":"$start🥛"}}""").toProduct("1")?.name)
+    }
+
+    @Test
+    fun lineBreaksAndInvisibleCharactersAreRemoved() {
+        // \u202E turns the direction of the text around it, \u0000 is a control character.
+        val response = parse("""{"status":1,"product":{"product_name":"Mléko\n\u202Etučné\u0000  2 %"}}""")
+
+        assertEquals("Mléko tučné 2 %", response.toProduct("1")?.name)
+    }
+
+    @Test
+    fun nameOfInvisibleCharactersCountsAsNoName() {
+        assertNull(parse("""{"status":1,"product":{"product_name":"\u200B\u202E\n"}}""").toProduct("1"))
+    }
+
+    @Test
+    fun tooLongPhotoAddressIsRefused() {
+        val url = "https://images.openfoodfacts.org/" + "a".repeat(3_000_000)
+        val response = parse("""{"status":1,"product":{"product_name":"Test","image_front_small_url":"$url"}}""")
+
+        assertEquals("Test", response.toProduct("1")?.name)
+        assertNull(response.toProduct("1")?.imageUrl)
+    }
+
+    @Test
     fun blankBrandAndPhotoBecomeNull() {
         val response = parse(
             """{"status":1,"product":{"product_name":"Test","brands":" ","image_front_small_url":""}}"""

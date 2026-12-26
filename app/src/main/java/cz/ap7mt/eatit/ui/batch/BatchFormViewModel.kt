@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import cz.ap7mt.eatit.domain.model.Location
 import cz.ap7mt.eatit.domain.model.Product
 import cz.ap7mt.eatit.domain.model.ProductLookup
+import cz.ap7mt.eatit.domain.model.ProductText
 import cz.ap7mt.eatit.domain.repository.InventoryRepository
 import cz.ap7mt.eatit.domain.repository.ProductRepository
 import cz.ap7mt.eatit.domain.repository.suggestionsFor
@@ -81,7 +82,8 @@ class BatchFormViewModel @Inject constructor(
         if (savedStateHandle.contains(KEY_COUNT)) restoreDraft() else loadStart()
     }
 
-    fun onNameChange(name: String) {
+    fun onNameChange(typed: String) {
+        val name = ProductText.limit(typed)
         pickedProductId = null
         edit { it.copy(name = name) }
         searchJob?.cancel()

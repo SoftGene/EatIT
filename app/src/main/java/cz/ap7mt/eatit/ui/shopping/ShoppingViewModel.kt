@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.ap7mt.eatit.domain.model.Product
+import cz.ap7mt.eatit.domain.model.ProductText
 import cz.ap7mt.eatit.domain.model.ShoppingItem
 import cz.ap7mt.eatit.domain.repository.ProductRepository
 import cz.ap7mt.eatit.domain.repository.ShoppingRepository
@@ -53,7 +54,8 @@ class ShoppingViewModel @Inject constructor(
         }
     }
 
-    fun onQueryChange(query: String) {
+    fun onQueryChange(typed: String) {
+        val query = ProductText.limit(typed)
         savedStateHandle[KEY_QUERY] = query
         _uiState.update { it.copy(query = query) }
         searchJob?.cancel()
