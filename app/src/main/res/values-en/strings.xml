@@ -117,4 +117,10 @@
         <item quantity="other">%d days</item>
     </plurals>
     <string name="settings_data_source">Data: Open Food Facts (ODbL)</string>
+
+    <string name="digest_channel">Expiry dates</string>
+    <string name="digest_title">Use it soon</string>
+    <string name="digest_today">Ends today: %1$s</string>
+    <string name="digest_soon">Ends soon: %1$s</string>
+    <string name="digest_more">+%1$d more</string>
 </resources>

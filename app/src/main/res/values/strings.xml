@@ -123,4 +123,10 @@
         <item quantity="other">%d dní</item>
     </plurals>
     <string name="settings_data_source">Data: Open Food Facts (ODbL)</string>
+
+    <string name="digest_channel">Expirace</string>
+    <string name="digest_title">Spotřebuj brzy</string>
+    <string name="digest_today">Dnes končí: %1$s</string>
+    <string name="digest_soon">Brzy končí: %1$s</string>
+    <string name="digest_more">+%1$d další</string>
 </resources>
