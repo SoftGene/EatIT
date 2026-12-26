@@ -100,5 +100,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.rules)
     // The "bundled" ML Kit: the model is inside the APK, so scanning works offline from the first start.
     implementation(libs.mlkit.barcode.scanning)
+    implementation(libs.mlkit.text.recognition)
     implementation(libs.kotlinx.coroutines.play.services)
 }

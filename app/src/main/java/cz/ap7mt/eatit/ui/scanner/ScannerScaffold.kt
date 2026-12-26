@@ -37,7 +37,8 @@ import cz.ap7mt.eatit.ui.components.BackTopBar
 
 /**
  * What both scanners share: the preview, or the reason why there is none,
- * and "Zadat ručně", which is there in every state.
+ * and "Zadat ručně", which is there in every state. [result] is what the camera has found;
+ * it is shown above that button while the camera works.
  */
 @Composable
 fun ScannerScaffold(
@@ -51,6 +52,7 @@ fun ScannerScaffold(
     onBack: () -> Unit,
     onEnterManually: () -> Unit,
     modifier: Modifier = Modifier,
+    result: @Composable () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -64,6 +66,7 @@ fun ScannerScaffold(
                     .fillMaxWidth()
                     .padding(16.dp)
             ) {
+                if (access == CameraAccess.GRANTED && !cameraState.isFailed) result()
                 OutlinedButton(onClick = onEnterManually, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.scanner_enter_manually))
                 }

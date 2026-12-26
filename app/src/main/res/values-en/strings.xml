@@ -45,6 +45,11 @@
 
     <string name="scanner_barcode_title">Scan barcode</string>
     <string name="scanner_barcode_hint">Point at a barcode</string>
+    <string name="scanner_date_title">Scan date</string>
+    <string name="scanner_date_hint">Point at the expiry date</string>
+    <string name="scanner_date_searching">Looking for a date…</string>
+    <string name="scanner_date_found">Found: %1$s</string>
+    <string name="action_use">Use</string>
     <string name="scanner_torch_on">Turn on the light</string>
     <string name="scanner_torch_off">Turn off the light</string>
     <string name="scanner_enter_manually">Enter manually</string>

@@ -5,7 +5,9 @@ import androidx.lifecycle.LifecycleOwner
 import com.google.mlkit.vision.common.InputImage
 import cz.ap7mt.eatit.ui.scanner.BarcodeReader
 import cz.ap7mt.eatit.ui.scanner.MlKitBarcodeReader
+import cz.ap7mt.eatit.ui.scanner.MlKitTextReader
 import cz.ap7mt.eatit.ui.scanner.ScannerCamera
+import cz.ap7mt.eatit.ui.scanner.TextReader
 import cz.ap7mt.eatit.ui.scanner.ScannerCameraState
 import dagger.Binds
 import dagger.Module
@@ -29,6 +31,9 @@ abstract class TestScannerModule {
 
     @Binds
     abstract fun bindBarcodeReader(impl: MlKitBarcodeReader): BarcodeReader
+
+    @Binds
+    abstract fun bindTextReader(impl: MlKitTextReader): TextReader
 }
 
 /** One for all screens of a test. [isOpen] is true while a screen holds the camera. */

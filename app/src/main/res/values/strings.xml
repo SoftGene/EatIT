@@ -47,6 +47,11 @@
 
     <string name="scanner_barcode_title">Skenovat čárový kód</string>
     <string name="scanner_barcode_hint">Namiř na čárový kód</string>
+    <string name="scanner_date_title">Naskenovat datum</string>
+    <string name="scanner_date_hint">Namiř na datum spotřeby</string>
+    <string name="scanner_date_searching">Hledám datum…</string>
+    <string name="scanner_date_found">Nalezeno: %1$s</string>
+    <string name="action_use">Použít</string>
     <string name="scanner_torch_on">Zapnout svítilnu</string>
     <string name="scanner_torch_off">Vypnout svítilnu</string>
     <string name="scanner_enter_manually">Zadat ručně</string>

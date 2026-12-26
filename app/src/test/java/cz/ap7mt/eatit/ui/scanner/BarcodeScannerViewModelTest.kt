@@ -1,9 +1,8 @@
 package cz.ap7mt.eatit.ui.scanner
 
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelStore
 import com.google.mlkit.vision.common.InputImage
-import kotlinx.coroutines.flow.MutableStateFlow
+import cz.ap7mt.eatit.testing.NoCamera
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -42,13 +41,6 @@ class BarcodeScannerViewModelTest {
         ViewModelStore().apply { put("scanner", vm) }.clear()
 
         assertEquals(1, reader.timesClosed)
-    }
-
-    private object NoCamera : ScannerCamera {
-        override val isPresent = false
-        override val state = MutableStateFlow(ScannerCameraState())
-        override suspend fun run(lifecycleOwner: LifecycleOwner, onFrame: suspend (InputImage) -> Unit) = Unit
-        override fun setTorch(on: Boolean) = Unit
     }
 
     private class FakeBarcodeReader : BarcodeReader {
