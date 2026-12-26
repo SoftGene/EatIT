@@ -8,10 +8,13 @@ import cz.ap7mt.eatit.domain.model.ProductLookup
 import cz.ap7mt.eatit.domain.model.ProductSource
 import cz.ap7mt.eatit.domain.model.Settings
 import cz.ap7mt.eatit.domain.model.ShoppingItem
+import cz.ap7mt.eatit.domain.model.Stats
+import cz.ap7mt.eatit.domain.model.StatsPeriod
 import cz.ap7mt.eatit.domain.repository.InventoryRepository
 import cz.ap7mt.eatit.domain.repository.ProductRepository
 import cz.ap7mt.eatit.domain.repository.SettingsRepository
 import cz.ap7mt.eatit.domain.repository.ShoppingRepository
+import cz.ap7mt.eatit.domain.repository.StatsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -130,6 +133,13 @@ class FakeShoppingRepository : ShoppingRepository {
         items.update { it + ShoppingItem(id = it.size + 1L, productId = productId, name = name, checked = false) }
         return true
     }
+}
+
+class FakeStatsRepository : StatsRepository {
+
+    val stats = StatsPeriod.entries.associateWith { MutableStateFlow(Stats()) }
+
+    override fun observeStats(period: StatsPeriod): Flow<Stats> = stats.getValue(period)
 }
 
 class FakeSettingsRepository : SettingsRepository {

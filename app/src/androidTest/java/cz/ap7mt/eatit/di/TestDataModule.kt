@@ -10,6 +10,7 @@ import cz.ap7mt.eatit.data.local.BatchDao
 import cz.ap7mt.eatit.data.local.EatItDatabase
 import cz.ap7mt.eatit.data.local.ProductDao
 import cz.ap7mt.eatit.data.local.ShoppingDao
+import cz.ap7mt.eatit.data.local.StatsDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -39,6 +40,9 @@ object TestDataModule {
 
     @Provides
     fun provideShoppingDao(database: EatItDatabase): ShoppingDao = database.shoppingDao()
+
+    @Provides
+    fun provideStatsDao(database: EatItDatabase): StatsDao = database.statsDao()
 
     @Provides
     @Singleton

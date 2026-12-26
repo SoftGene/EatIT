@@ -27,6 +27,8 @@ abstract class EatItDatabase : RoomDatabase() {
 
     abstract fun shoppingDao(): ShoppingDao
 
+    abstract fun statsDao(): StatsDao
+
     companion object {
         const val NAME = "eatit.db"
     }
