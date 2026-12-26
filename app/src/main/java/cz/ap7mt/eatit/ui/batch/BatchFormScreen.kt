@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -51,6 +52,7 @@ import cz.ap7mt.eatit.domain.model.Location
 import cz.ap7mt.eatit.domain.model.Product
 import cz.ap7mt.eatit.ui.components.BackTopBar
 import cz.ap7mt.eatit.ui.components.CountStepper
+import cz.ap7mt.eatit.ui.components.ProductPhoto
 import cz.ap7mt.eatit.ui.components.SuggestionList
 import cz.ap7mt.eatit.ui.components.formatDate
 import cz.ap7mt.eatit.ui.components.labelRes
@@ -198,8 +200,13 @@ private fun ProductSection(
     val product = state.product
     if (product != null) {
         Column {
-            Text(product.name, style = MaterialTheme.typography.titleLarge)
-            product.brand?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                ProductPhoto(url = product.imageUrl, size = 72.dp)
+                Column {
+                    Text(product.name, style = MaterialTheme.typography.titleLarge)
+                    product.brand?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                }
+            }
             if (!state.isEdit) {
                 TextButton(onClick = onChangeProduct) {
                     Text(stringResource(R.string.form_change_product))

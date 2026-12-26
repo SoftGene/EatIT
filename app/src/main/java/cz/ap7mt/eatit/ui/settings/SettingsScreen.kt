@@ -95,7 +95,7 @@ fun SettingsScreen(
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-            // Open Food Facts data is under ODbL, which asks for attribution.
+            // ODbL (the data) and CC BY-SA (the photos) both ask to name the source.
             Text(stringResource(R.string.settings_data_source), style = MaterialTheme.typography.bodyMedium)
         }
     }

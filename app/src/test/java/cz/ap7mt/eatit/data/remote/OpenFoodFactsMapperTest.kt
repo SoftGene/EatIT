@@ -97,6 +97,20 @@ class OpenFoodFactsMapperTest {
     }
 
     @Test
+    fun photoIsTakenOverHttpsOnly() {
+        // The address comes from the network and the image loader can also open files of the app.
+        fun photo(url: String): String? =
+            parse("""{"status":1,"product":{"product_name":"Test","image_front_small_url":"$url"}}""")
+                .toProduct("1")!!.imageUrl
+
+        assertEquals("https://images.openfoodfacts.org/a.jpg", photo("https://images.openfoodfacts.org/a.jpg"))
+        assertEquals(null, photo("http://images.openfoodfacts.org/a.jpg"))
+        assertEquals(null, photo("file:///data/data/cz.ap7mt.eatit/databases/eatit.db"))
+        assertEquals(null, photo("content://contacts/people/1"))
+        assertEquals(null, photo("not an address"))
+    }
+
+    @Test
     fun blankBrandAndPhotoBecomeNull() {
         val response = parse(
             """{"status":1,"product":{"product_name":"Test","brands":" ","image_front_small_url":""}}"""

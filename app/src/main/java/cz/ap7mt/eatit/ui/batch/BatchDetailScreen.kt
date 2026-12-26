@@ -41,6 +41,7 @@ import cz.ap7mt.eatit.domain.model.Batch
 import cz.ap7mt.eatit.domain.model.ConsumptionKind
 import cz.ap7mt.eatit.ui.components.BackTopBar
 import cz.ap7mt.eatit.ui.components.CountStepper
+import cz.ap7mt.eatit.ui.components.ProductPhoto
 import cz.ap7mt.eatit.ui.components.expiryLabel
 import cz.ap7mt.eatit.ui.components.labelRes
 import cz.ap7mt.eatit.ui.components.statusColor
@@ -114,8 +115,13 @@ private fun BatchDetailContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(batch.product.name, style = MaterialTheme.typography.headlineSmall)
-        batch.product.brand?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            ProductPhoto(url = batch.product.imageUrl, size = 96.dp)
+            Column {
+                Text(batch.product.name, style = MaterialTheme.typography.headlineSmall)
+                batch.product.brand?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            }
+        }
 
         InfoRow(R.string.form_location, stringResource(batch.location.labelRes()))
         InfoRow(R.string.form_count, stringResource(R.string.batch_count, batch.count))

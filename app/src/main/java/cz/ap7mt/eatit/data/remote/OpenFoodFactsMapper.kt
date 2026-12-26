@@ -19,11 +19,14 @@ fun ProductResponseDto.toProduct(barcode: String): Product? {
         name = name,
         // "Ferrero, Nutella" -> "Ferrero": the first brand is the maker.
         brand = dto.brands?.substringBefore(',').orNullIfBlank(),
-        imageUrl = dto.imageFrontSmallUrl.orNullIfBlank(),
+        imageUrl = dto.imageFrontSmallUrl.orNullIfBlank()?.takeIf(::isHttps),
         source = ProductSource.OPEN_FOOD_FACTS,
     )
 }
 
 private const val STATUS_FOUND = 1
+
+/** The image loader opens local files and content of other apps too; OFF must not choose those. */
+private fun isHttps(url: String): Boolean = url.startsWith("https://", ignoreCase = true)
 
 private fun String?.orNullIfBlank(): String? = this?.trim()?.takeIf { it.isNotEmpty() }

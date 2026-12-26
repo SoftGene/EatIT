@@ -119,7 +119,7 @@
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
     </plurals>
-    <string name="settings_data_source">Data: Open Food Facts (ODbL)</string>
+    <string name="settings_data_source">Data: Open Food Facts (ODbL), product photos CC BY-SA</string>
 
     <string name="digest_channel">Expiry dates</string>
     <string name="digest_title">Use it soon</string>

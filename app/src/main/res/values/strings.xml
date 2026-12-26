@@ -125,7 +125,7 @@
         <item quantity="many">%d dne</item>
         <item quantity="other">%d dní</item>
     </plurals>
-    <string name="settings_data_source">Data: Open Food Facts (ODbL)</string>
+    <string name="settings_data_source">Data: Open Food Facts (ODbL), fotky produktů CC BY-SA</string>
 
     <string name="digest_channel">Expirace</string>
     <string name="digest_title">Spotřebuj brzy</string>
