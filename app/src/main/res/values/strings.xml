@@ -37,12 +37,22 @@
     <string name="inventory_empty_freezer">V mrazáku nic není</string>
     <string name="inventory_empty_pantry">Ve spíži nic není</string>
 
+    <string name="add_scan">Skenovat</string>
     <string name="add_enter_barcode">Zadat čárový kód</string>
     <string name="add_manually">Přidat ručně</string>
     <string name="barcode_dialog_title">Čárový kód</string>
     <string name="barcode_dialog_label">Číslice pod čárovým kódem</string>
     <string name="barcode_dialog_hint">8, 12 nebo 13 číslic</string>
     <string name="action_find">Hledat</string>
+
+    <string name="scanner_barcode_title">Skenovat čárový kód</string>
+    <string name="scanner_enter_manually">Zadat ručně</string>
+    <string name="scanner_permission_title">EatIT potřebuje kameru ke skenování</string>
+    <string name="scanner_permission_blocked">Kamera je pro EatIT zakázaná. Povol ji v nastavení aplikace.</string>
+    <string name="scanner_no_camera">Toto zařízení nemá kameru</string>
+    <string name="scanner_camera_failed">Kameru se nepodařilo spustit</string>
+    <string name="action_allow">Povolit</string>
+    <string name="action_open_settings">Otevřít nastavení</string>
 
     <string name="screen_add_batch">Přidat zásobu</string>
     <string name="screen_edit_batch">Upravit zásobu</string>

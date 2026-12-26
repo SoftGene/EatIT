@@ -28,26 +28,28 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import cz.ap7mt.eatit.R
 
-/** The "+" menu: "Zadat čárový kód" / "Přidat ručně". "Skenovat" joins them with the camera. */
+/** The "+" menu: "Skenovat" / "Zadat čárový kód" / "Přidat ručně". */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddBatchSheet(
     onDismiss: () -> Unit,
+    onScan: () -> Unit,
     onEnterBarcode: () -> Unit,
     onAddManually: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         ListItem(
+            modifier = Modifier.clickable(onClick = onScan),
+        ) { Text(stringResource(R.string.add_scan)) }
+        ListItem(
             modifier = Modifier.clickable(onClick = onEnterBarcode),
-            headlineContent = { Text(stringResource(R.string.add_enter_barcode)) },
-        )
+        ) { Text(stringResource(R.string.add_enter_barcode)) }
         ListItem(
             modifier = Modifier
                 .clickable(onClick = onAddManually)
                 .navigationBarsPadding()
                 .padding(bottom = 16.dp),
-            headlineContent = { Text(stringResource(R.string.add_manually)) },
-        )
+        ) { Text(stringResource(R.string.add_manually)) }
     }
 }
 

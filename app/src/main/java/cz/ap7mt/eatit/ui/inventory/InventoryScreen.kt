@@ -38,6 +38,7 @@ import cz.ap7mt.eatit.ui.components.labelRes
 fun InventoryScreen(
     onOpenSettings: () -> Unit,
     onOpenBatch: (Long) -> Unit,
+    onScan: () -> Unit,
     onAddManually: () -> Unit,
     onAddByBarcode: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -60,6 +61,10 @@ fun InventoryScreen(
     if (showMenu) {
         AddBatchSheet(
             onDismiss = { showMenu = false },
+            onScan = {
+                showMenu = false
+                onScan()
+            },
             onEnterBarcode = {
                 showMenu = false
                 showBarcodeDialog = true

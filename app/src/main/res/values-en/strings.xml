@@ -35,12 +35,22 @@
     <string name="inventory_empty_freezer">Nothing in the freezer</string>
     <string name="inventory_empty_pantry">Nothing in the pantry</string>
 
+    <string name="add_scan">Scan</string>
     <string name="add_enter_barcode">Enter barcode</string>
     <string name="add_manually">Add manually</string>
     <string name="barcode_dialog_title">Barcode</string>
     <string name="barcode_dialog_label">Digits under the barcode</string>
     <string name="barcode_dialog_hint">8, 12 or 13 digits</string>
     <string name="action_find">Find</string>
+
+    <string name="scanner_barcode_title">Scan barcode</string>
+    <string name="scanner_enter_manually">Enter manually</string>
+    <string name="scanner_permission_title">EatIT needs the camera to scan</string>
+    <string name="scanner_permission_blocked">The camera is blocked for EatIT. Allow it in the app settings.</string>
+    <string name="scanner_no_camera">This device has no camera</string>
+    <string name="scanner_camera_failed">The camera could not be started</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_open_settings">Open settings</string>
 
     <string name="screen_add_batch">Add item</string>
     <string name="screen_edit_batch">Edit item</string>

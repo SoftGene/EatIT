@@ -2,12 +2,15 @@ package cz.ap7mt.eatit.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import cz.ap7mt.eatit.ui.batch.BatchDetailScreen
 import cz.ap7mt.eatit.ui.batch.BatchFormScreen
 import cz.ap7mt.eatit.ui.inventory.InventoryScreen
+import cz.ap7mt.eatit.ui.scanner.BarcodeScannerScreen
 import cz.ap7mt.eatit.ui.shopping.ShoppingScreen
 import cz.ap7mt.eatit.ui.stats.StatsScreen
 import cz.ap7mt.eatit.ui.settings.SettingsScreen
@@ -31,6 +34,7 @@ fun EatItNavHost(
             InventoryScreen(
                 onOpenSettings = openSettings,
                 onOpenBatch = { batchId -> navController.navigate(BatchDetailRoute(batchId)) },
+                onScan = { navController.navigate(BarcodeScannerRoute) { launchSingleTop = true } },
                 onAddManually = { navController.navigate(AddBatchRoute()) },
                 onAddByBarcode = { code -> navController.navigate(AddBatchRoute(barcode = code)) },
             )
@@ -52,6 +56,12 @@ fun EatItNavHost(
                 onGone = goBack,
             )
         }
+        composable<BarcodeScannerRoute> {
+            BarcodeScannerScreen(
+                onBack = goBack,
+                onEnterManually = { navController.replaceScannerWith(AddBatchRoute()) },
+            )
+        }
         // Both form routes use one screen; BatchFormViewModel reads batchId / barcode itself.
         composable<AddBatchRoute> {
             BatchFormScreen(onBack = goBack, onDone = goBack)
@@ -59,5 +69,16 @@ fun EatItNavHost(
         composable<EditBatchRoute> {
             BatchFormScreen(onBack = goBack, onDone = goBack)
         }
+    }
+}
+
+/**
+ * Opens the form in place of the scanner, so "back" from the form goes to the inventory.
+ * Does nothing when the scanner is already gone: two quick taps must not open two forms.
+ */
+private fun NavController.replaceScannerWith(form: AddBatchRoute) {
+    if (currentDestination?.hasRoute<BarcodeScannerRoute>() != true) return
+    navigate(form) {
+        popUpTo<BarcodeScannerRoute> { inclusive = true }
     }
 }
