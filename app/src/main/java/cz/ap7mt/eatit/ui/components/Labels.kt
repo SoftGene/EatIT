@@ -1,18 +1,14 @@
 package cz.ap7mt.eatit.ui.components
 
 import androidx.annotation.StringRes
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import cz.ap7mt.eatit.R
 import cz.ap7mt.eatit.domain.model.ExpiryStatus
 import cz.ap7mt.eatit.domain.model.Location
-import cz.ap7mt.eatit.ui.theme.StatusSoon
-import cz.ap7mt.eatit.ui.theme.StatusToday
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -60,13 +56,4 @@ fun expiryLabel(status: ExpiryStatus, daysLeft: Long?, expiryDate: LocalDate?): 
     }
     ExpiryStatus.OK -> stringResource(R.string.expiry_until, expiryDate?.let { formatDate(it) }.orEmpty())
     ExpiryStatus.NO_DATE -> stringResource(R.string.status_no_date)
-}
-
-/** Colour of the status marker. Text always says the status too, so colour is not the only signal. */
-@Composable
-fun statusColor(status: ExpiryStatus): Color = when (status) {
-    ExpiryStatus.EXPIRED -> MaterialTheme.colorScheme.error
-    ExpiryStatus.TODAY -> StatusToday
-    ExpiryStatus.SOON -> StatusSoon
-    ExpiryStatus.OK, ExpiryStatus.NO_DATE -> MaterialTheme.colorScheme.outlineVariant
 }

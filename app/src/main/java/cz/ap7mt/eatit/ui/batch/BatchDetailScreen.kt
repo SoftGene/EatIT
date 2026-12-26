@@ -1,16 +1,13 @@
 package cz.ap7mt.eatit.ui.batch
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -31,7 +28,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -39,12 +35,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.ap7mt.eatit.R
 import cz.ap7mt.eatit.domain.model.Batch
 import cz.ap7mt.eatit.domain.model.ConsumptionKind
+import cz.ap7mt.eatit.domain.model.ExpiryStatus
 import cz.ap7mt.eatit.ui.components.BackTopBar
 import cz.ap7mt.eatit.ui.components.CountStepper
 import cz.ap7mt.eatit.ui.components.ProductPhoto
+import cz.ap7mt.eatit.ui.components.StatusLabel
 import cz.ap7mt.eatit.ui.components.expiryLabel
+import cz.ap7mt.eatit.ui.components.formatDate
+import cz.ap7mt.eatit.ui.components.isUrgent
 import cz.ap7mt.eatit.ui.components.labelRes
-import cz.ap7mt.eatit.ui.components.statusColor
+import java.time.LocalDate
 
 /**
  * Detail of one batch. [onGone] is called when the batch no longer exists: with the product id
@@ -83,7 +83,7 @@ fun BatchDetailScreen(
         BatchDetailContent(
             batch = batch,
             expiryText = expiryLabel(state.status, state.daysLeft, batch.expiryDate),
-            dotColor = statusColor(state.status),
+            status = state.status,
             onConsume = viewModel::consume,
             onEdit = { onEdit(batch.id) },
             onDelete = viewModel::delete,
@@ -97,7 +97,7 @@ fun BatchDetailScreen(
 private fun BatchDetailContent(
     batch: Batch,
     expiryText: String,
-    dotColor: Color,
+    status: ExpiryStatus,
     onConsume: (Int, ConsumptionKind) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
@@ -125,16 +125,9 @@ private fun BatchDetailContent(
 
         InfoRow(R.string.form_location, stringResource(batch.location.labelRes()))
         InfoRow(R.string.form_count, stringResource(R.string.batch_count, batch.count))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .size(12.dp)
-                    .background(dotColor, CircleShape)
-            )
-            Text(expiryText, modifier = Modifier.padding(start = 8.dp))
-        }
+        Expiry(status = status, text = expiryText, date = batch.expiryDate)
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { consumeKind = ConsumptionKind.EATEN }) {
                 Text(stringResource(R.string.action_eaten))
             }
@@ -142,7 +135,7 @@ private fun BatchDetailContent(
                 Text(stringResource(R.string.action_thrown))
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onEdit) { Text(stringResource(R.string.action_edit)) }
             OutlinedButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.action_delete)) }
         }
@@ -188,8 +181,30 @@ private fun ShoppingMessage.textRes(): Int = when (this) {
 @Composable
 private fun InfoRow(@StringRes labelRes: Int, value: String) {
     Row {
-        Text(stringResource(labelRes), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(end = 8.dp))
-        Text(value)
+        Text(
+            stringResource(labelRes),
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier
+                .padding(end = 8.dp)
+                .alignByBaseline(),
+        )
+        Text(value, Modifier.alignByBaseline())
+    }
+}
+
+/** "Prošlé 14. 11. 2026": an urgent label does not say the date, so it stands next to it. */
+@Composable
+private fun Expiry(status: ExpiryStatus, text: String, date: LocalDate?) {
+    if (!status.isUrgent || date == null) {
+        Text(text)
+        return
+    }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        StatusLabel(status, text)
+        Text(formatDate(date))
     }
 }
 

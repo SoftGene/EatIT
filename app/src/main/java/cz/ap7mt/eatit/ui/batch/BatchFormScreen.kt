@@ -26,9 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -43,6 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -53,6 +52,7 @@ import cz.ap7mt.eatit.domain.model.Product
 import cz.ap7mt.eatit.ui.components.BackTopBar
 import cz.ap7mt.eatit.ui.components.CountStepper
 import cz.ap7mt.eatit.ui.components.ProductPhoto
+import cz.ap7mt.eatit.ui.components.SegmentedPicker
 import cz.ap7mt.eatit.ui.components.SuggestionList
 import cz.ap7mt.eatit.ui.components.formatDate
 import cz.ap7mt.eatit.ui.components.labelRes
@@ -159,7 +159,12 @@ private fun BatchFormContent(
             ProductSection(state, onNameChange, onPickSuggestion, onChangeProduct)
 
             SectionLabel(R.string.form_location)
-            LocationPicker(selected = state.location, onSelect = onLocationChange)
+            SegmentedPicker(
+                options = Location.entries,
+                selected = state.location,
+                onSelect = onLocationChange,
+                label = { stringResource(it.labelRes()) },
+            )
 
             SectionLabel(R.string.form_count)
             CountStepper(
@@ -238,24 +243,11 @@ private fun ProductSection(
 
 @Composable
 private fun SectionLabel(textRes: Int) {
-    Text(stringResource(textRes), style = MaterialTheme.typography.titleSmall)
-}
-
-/** Lednice / Mrazák / Spíž as one segmented button row. */
-@Composable
-private fun LocationPicker(selected: Location, onSelect: (Location) -> Unit) {
-    val places = Location.entries
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        places.forEachIndexed { index, location ->
-            SegmentedButton(
-                selected = location == selected,
-                onClick = { onSelect(location) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = places.size),
-            ) {
-                Text(stringResource(location.labelRes()))
-            }
-        }
-    }
+    Text(
+        stringResource(textRes),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.semantics { heading() },
+    )
 }
 
 /**

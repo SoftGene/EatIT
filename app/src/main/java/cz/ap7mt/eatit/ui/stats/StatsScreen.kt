@@ -3,9 +3,12 @@ package cz.ap7mt.eatit.ui.stats
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -13,9 +16,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +34,7 @@ import cz.ap7mt.eatit.domain.model.Stats
 import cz.ap7mt.eatit.domain.model.StatsPeriod
 import cz.ap7mt.eatit.domain.model.ThrownProduct
 import cz.ap7mt.eatit.ui.components.EmptyState
+import cz.ap7mt.eatit.ui.components.SegmentedPicker
 import cz.ap7mt.eatit.ui.components.TopLevelTopBar
 import cz.ap7mt.eatit.ui.components.formatPercent
 
@@ -56,32 +57,17 @@ fun StatsScreen(
                 .fillMaxSize()
         ) {
             // Always visible: an empty last month does not mean there is nothing older.
-            PeriodPicker(
+            SegmentedPicker(
+                options = StatsPeriod.entries,
                 selected = state.period,
                 onSelect = viewModel::setPeriod,
+                label = { stringResource(it.labelRes()) },
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
             if (state.stats.isEmpty) {
                 EmptyState(title = stringResource(R.string.stats_empty))
             } else {
                 StatsContent(state.stats)
-            }
-        }
-    }
-}
-
-/** "30 dní / Vše". */
-@Composable
-private fun PeriodPicker(selected: StatsPeriod, onSelect: (StatsPeriod) -> Unit, modifier: Modifier = Modifier) {
-    val periods = StatsPeriod.entries
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        periods.forEachIndexed { index, period ->
-            SegmentedButton(
-                selected = period == selected,
-                onClick = { onSelect(period) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = periods.size),
-            ) {
-                Text(stringResource(period.labelRes()))
             }
         }
     }
@@ -96,9 +82,9 @@ private fun StatsContent(stats: Stats) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PiecesCard(R.string.action_eaten, stats.eaten, Modifier.weight(1f))
-            PiecesCard(R.string.action_thrown, stats.thrown, Modifier.weight(1f))
+        Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PiecesCard(R.string.action_eaten, stats.eaten, Modifier.weight(1f).fillMaxHeight())
+            PiecesCard(R.string.action_thrown, stats.thrown, Modifier.weight(1f).fillMaxHeight())
         }
         stats.thrownShare?.let { ThrownShare(it) }
         if (stats.topThrown.isNotEmpty()) TopThrown(stats.topThrown)

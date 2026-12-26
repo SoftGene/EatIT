@@ -2,5 +2,5 @@
 <resources>
     <!-- Only what is drawn outside Compose; the colours of the screens are in ui/theme. -->
     <color name="icon_background">#FF2E7D32</color>
-    <color name="splash_background">#FFF8FBF3</color>
+    <color name="splash_background">#FFF7FBF1</color>
 </resources>

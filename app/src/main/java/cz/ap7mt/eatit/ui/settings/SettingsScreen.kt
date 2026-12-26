@@ -19,9 +19,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.ap7mt.eatit.R
 import cz.ap7mt.eatit.domain.model.Settings
 import cz.ap7mt.eatit.ui.components.BackTopBar
+import cz.ap7mt.eatit.ui.components.SegmentedPicker
 import android.provider.Settings as AndroidSettings
 
 @Composable
@@ -91,7 +89,12 @@ fun SettingsScreen(
 
             Text(stringResource(R.string.settings_threshold_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.settings_threshold_hint), style = MaterialTheme.typography.bodyMedium)
-            ThresholdPicker(selected = state.thresholdDays, onSelect = viewModel::setThresholdDays)
+            SegmentedPicker(
+                options = Settings.THRESHOLD_OPTIONS,
+                selected = state.thresholdDays,
+                onSelect = viewModel::setThresholdDays,
+                label = { days -> pluralStringResource(R.plurals.settings_days, days, days) },
+            )
 
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
@@ -140,21 +143,4 @@ private fun Context.openNotificationSettings() {
         Intent(AndroidSettings.ACTION_APP_NOTIFICATION_SETTINGS)
             .putExtra(AndroidSettings.EXTRA_APP_PACKAGE, packageName)
     )
-}
-
-/** "1 den / 2 dny / 3 dny / 5 dní". */
-@Composable
-private fun ThresholdPicker(selected: Int, onSelect: (Int) -> Unit) {
-    val options = Settings.THRESHOLD_OPTIONS
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, days ->
-            SegmentedButton(
-                selected = days == selected,
-                onClick = { onSelect(days) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-            ) {
-                Text(pluralStringResource(R.plurals.settings_days, days, days))
-            }
-        }
-    }
 }

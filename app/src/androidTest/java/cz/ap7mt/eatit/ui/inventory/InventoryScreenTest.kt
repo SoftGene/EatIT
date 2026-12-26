@@ -22,6 +22,8 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import javax.inject.Inject
 
 @HiltAndroidTest
@@ -87,6 +89,19 @@ class InventoryScreenTest {
         add("Kečup", Location.PANTRY, days = -1)
 
         composeRule.onNodeWithText(str(R.string.status_expired), substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun detailOfExpiredBatchTellsWhenItExpired() {
+        add("Kečup", Location.PANTRY, days = -40)
+
+        composeRule.onNodeWithText("Kečup").performClick()
+
+        val locale = composeRule.activity.resources.configuration.locales[0]
+        val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
+            .format(LocalDate.now().minusDays(40))
+        waitForText(date)
+        composeRule.onNodeWithText(str(R.string.status_expired)).assertIsDisplayed()
     }
 
     @Test

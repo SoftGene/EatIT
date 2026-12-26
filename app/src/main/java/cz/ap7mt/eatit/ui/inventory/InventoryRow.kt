@@ -1,16 +1,11 @@
 package cz.ap7mt.eatit.ui.inventory
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,12 +21,13 @@ import androidx.compose.ui.unit.dp
 import cz.ap7mt.eatit.R
 import cz.ap7mt.eatit.domain.model.ConsumptionKind
 import cz.ap7mt.eatit.ui.components.ProductPhoto
+import cz.ap7mt.eatit.ui.components.StatusLabel
 import cz.ap7mt.eatit.ui.components.expiryLabel
+import cz.ap7mt.eatit.ui.components.isUrgent
 import cz.ap7mt.eatit.ui.components.labelRes
-import cz.ap7mt.eatit.ui.components.statusColor
 
 /**
- * One batch in the inventory list: status dot, photo, name, place and expiry, count,
+ * One batch in the inventory list: photo, name, place and expiry, count,
  * and under them "−1 snědeno" and "−1 vyhozeno".
  */
 @Composable
@@ -43,8 +39,8 @@ fun InventoryRow(
 ) {
     Column(modifier) {
         BatchSummary(item, onClick)
-        // Starts under the name: dot, photo and their spacing take 112 dp, the button's own padding 12 dp.
-        FlowRow(Modifier.padding(start = 100.dp)) {
+        // Starts under the name: the photo and its spacing take 88 dp, the button's own padding 12 dp.
+        FlowRow(Modifier.padding(start = 76.dp)) {
             val name = item.batch.product.name
             ConsumeOneButton(R.string.action_eat_one, name, onClick = { onConsumeOne(ConsumptionKind.EATEN) })
             ConsumeOneButton(R.string.action_throw_one, name, onClick = { onConsumeOne(ConsumptionKind.THROWN) })
@@ -67,32 +63,30 @@ private fun BatchSummary(item: InventoryItem, onClick: () -> Unit) {
     val batch = item.batch
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
-        leadingContent = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    Modifier
-                        .size(12.dp)
-                        .background(statusColor(item.status), CircleShape)
-                )
-                ProductPhoto(url = batch.product.imageUrl, size = 56.dp)
-            }
-        },
-        supportingContent = {
-            Text(
-                stringResource(
-                    R.string.inventory_row_details,
-                    stringResource(batch.location.labelRes()),
-                    expiryLabel(item.status, item.daysLeft, batch.expiryDate),
-                )
-            )
-        },
+        leadingContent = { ProductPhoto(url = batch.product.imageUrl, size = 56.dp) },
+        supportingContent = { PlaceAndExpiry(item) },
         trailingContent = {
             Text(stringResource(R.string.batch_count, batch.count), style = MaterialTheme.typography.titleMedium)
         },
     ) {
-        Text(batch.product.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(batch.product.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** "Spíž · do 12. 3. 2027"; an urgent status gets a coloured label instead. */
+@Composable
+private fun PlaceAndExpiry(item: InventoryItem) {
+    val place = stringResource(item.batch.location.labelRes())
+    val expiry = expiryLabel(item.status, item.daysLeft, item.batch.expiryDate)
+    if (!item.status.isUrgent) {
+        Text(stringResource(R.string.inventory_row_details, place, expiry))
+        return
+    }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(place)
+        StatusLabel(item.status, expiry)
     }
 }

@@ -1,5 +1,6 @@
 package cz.ap7mt.eatit
 
+import android.content.pm.ActivityInfo
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -11,12 +12,16 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import cz.ap7mt.eatit.domain.model.Location
 import cz.ap7mt.eatit.domain.repository.InventoryRepository
 import cz.ap7mt.eatit.domain.repository.ProductRepository
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -79,6 +84,26 @@ class NavigationTest {
         composeRule.onNodeWithContentDescription(str(R.string.action_back)).performClick()
 
         tab(R.string.tab_inventory).assertIsSelected()
+    }
+
+    /** A phone on its side is low: tabs under the list would leave room for one row. */
+    @Test
+    fun tabsAreAtTheSideInLandscape() {
+        composeRule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        composeRule.waitUntil(10_000) { composeRule.activity.resources.configuration.screenHeightDp < 480 }
+        composeRule.waitForIdle()
+
+        val inventory = tab(R.string.tab_inventory).fetchSemanticsNode().boundsInRoot
+        val stats = tab(R.string.tab_stats).fetchSemanticsNode().boundsInRoot
+        assertEquals("one above the other", inventory.center.x, stats.center.x, 1f)
+
+        val statusBar = ViewCompat.getRootWindowInsets(composeRule.activity.window.decorView)!!
+            .getInsets(WindowInsetsCompat.Type.statusBars()).top
+        val settings = composeRule.onNodeWithContentDescription(str(R.string.action_settings)).fetchSemanticsNode()
+        assertTrue("the status bar covers the top bar", settings.boundsInRoot.top >= statusBar)
+
+        tab(R.string.tab_stats).performClick()
+        tab(R.string.tab_stats).assertIsSelected()
     }
 
     @Test

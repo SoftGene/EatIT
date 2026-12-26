@@ -12,6 +12,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,7 +38,11 @@ fun AddBatchSheet(
     onEnterBarcode: () -> Unit,
     onAddManually: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        // A half-open sheet would hide the last item on a phone lying on its side.
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
         ListItem(
             modifier = Modifier.clickable(onClick = onScan),
         ) { Text(stringResource(R.string.add_scan)) }

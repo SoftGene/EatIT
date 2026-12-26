@@ -7,8 +7,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import cz.ap7mt.eatit.R
 
 /** Top bar for the three bottom-navigation screens: title + settings button. */
@@ -16,7 +19,7 @@ import cz.ap7mt.eatit.R
 @Composable
 fun TopLevelTopBar(@StringRes titleRes: Int, onOpenSettings: () -> Unit) {
     TopAppBar(
-        title = { Text(stringResource(titleRes)) },
+        title = { Text(stringResource(titleRes), Modifier.semantics { heading() }) },
         actions = {
             IconButton(onClick = onOpenSettings) {
                 Icon(
@@ -33,7 +36,7 @@ fun TopLevelTopBar(@StringRes titleRes: Int, onOpenSettings: () -> Unit) {
 @Composable
 fun BackTopBar(title: String, onBack: () -> Unit) {
     TopAppBar(
-        title = { Text(title) },
+        title = { Text(title, Modifier.semantics { heading() }) },
         navigationIcon = {
             IconButton(onClick = onBack) {
                 Icon(
