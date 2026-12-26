@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import cz.ap7mt.eatit.MainActivity
@@ -12,9 +13,11 @@ import cz.ap7mt.eatit.R
 import cz.ap7mt.eatit.domain.model.Location
 import cz.ap7mt.eatit.domain.repository.InventoryRepository
 import cz.ap7mt.eatit.domain.repository.ProductRepository
+import cz.ap7mt.eatit.domain.repository.ShoppingRepository
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -36,18 +39,33 @@ class InventoryScreenTest {
     @Inject
     lateinit var inventory: InventoryRepository
 
+    @Inject
+    lateinit var shopping: ShoppingRepository
+
     @Before
     fun inject() {
         hiltRule.inject()
     }
 
-    private fun str(@StringRes id: Int): String = composeRule.activity.getString(id)
+    private fun str(@StringRes id: Int, vararg args: Any): String = composeRule.activity.getString(id, *args)
 
-    /** Puts a batch straight into the (in-memory) database. */
-    private fun add(name: String, location: Location, days: Long?) = runBlocking {
+    /** Puts a batch straight into the (in-memory) database. Returns the product id. */
+    private fun add(name: String, location: Location, days: Long?, count: Int = 1): Long = runBlocking {
         val product = products.createManual(name, barcode = null)
-        inventory.addBatch(product.id, location, count = 1, expiryDate = days?.let { LocalDate.now().plusDays(it) })
+        inventory.addBatch(product.id, location, count, expiryDate = days?.let { LocalDate.now().plusDays(it) })
+        product.id
     }
+
+    /** "−1 snědeno" or "−1 vyhozeno" in the row of the product [name]. */
+    private fun oneButton(@StringRes labelRes: Int, name: String) =
+        composeRule.onNodeWithContentDescription(str(R.string.action_for_product, str(labelRes), name))
+
+    private fun isShown(text: String): Boolean =
+        composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
+
+    private fun waitForText(text: String) = composeRule.waitUntil(5_000) { isShown(text) }
+
+    private fun isOnShoppingList(productId: Long): Boolean = runBlocking { shopping.hasUnchecked(productId) }
 
     /** A filter chip: selectable, unlike the rows that also mention the place. */
     private fun chip(@StringRes labelRes: Int) = composeRule.onNode(hasText(str(labelRes)) and isSelectable())
@@ -91,5 +109,46 @@ class InventoryScreenTest {
         chip(R.string.location_pantry).performClick()
 
         composeRule.onNodeWithText(str(R.string.inventory_empty_pantry)).assertIsDisplayed()
+    }
+
+    @Test
+    fun eatingOneFromListLowersCount() {
+        add("Jogurt", Location.FRIDGE, days = 10, count = 2)
+
+        oneButton(R.string.action_eat_one, "Jogurt").performClick()
+
+        waitForText(str(R.string.batch_count, 1))
+        composeRule.onNodeWithText(str(R.string.restock_offer, "Jogurt")).assertDoesNotExist()
+    }
+
+    @Test
+    fun lastPieceCanBeAddedToShoppingList() {
+        val yogurt = add("Jogurt", Location.FRIDGE, days = 10)
+
+        oneButton(R.string.action_throw_one, "Jogurt").performClick()
+        waitForText(str(R.string.restock_offer, "Jogurt"))
+        composeRule.onNodeWithText(str(R.string.inventory_empty_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(str(R.string.action_add)).performClick()
+
+        composeRule.waitUntil(5_000) { isOnShoppingList(yogurt) }
+        composeRule.waitUntil(5_000) { !isShown(str(R.string.restock_offer, "Jogurt")) }
+    }
+
+    @Test
+    fun offerSurvivesRotationButDoesNotComeBackOnceDismissed() {
+        val yogurt = add("Jogurt", Location.FRIDGE, days = 10)
+        oneButton(R.string.action_eat_one, "Jogurt").performClick()
+        waitForText(str(R.string.restock_offer, "Jogurt"))
+
+        composeRule.activityRule.scenario.recreate()
+        waitForText(str(R.string.restock_offer, "Jogurt"))
+
+        composeRule.onNodeWithContentDescription(str(androidx.compose.material3.R.string.m3c_snackbar_dismiss))
+            .performClick()
+        composeRule.waitUntil(5_000) { !isShown(str(R.string.restock_offer, "Jogurt")) }
+        composeRule.activityRule.scenario.recreate()
+        waitForText(str(R.string.inventory_empty_title))
+        composeRule.onNodeWithText(str(R.string.restock_offer, "Jogurt")).assertDoesNotExist()
+        assertFalse(isOnShoppingList(yogurt))
     }
 }

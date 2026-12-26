@@ -36,6 +36,11 @@
     <string name="inventory_empty_fridge">V lednici nic není</string>
     <string name="inventory_empty_freezer">V mrazáku nic není</string>
     <string name="inventory_empty_pantry">Ve spíži nic není</string>
+    <string name="action_eat_one">−1 snědeno</string>
+    <string name="action_throw_one">−1 vyhozeno</string>
+    <string name="action_for_product">%1$s: %2$s</string>
+    <string name="restock_offer">Došlo: %1$s. Přidat na nákupní seznam?</string>
+    <string name="action_add">Přidat</string>
 
     <string name="add_scan">Skenovat</string>
     <string name="add_enter_barcode">Zadat čárový kód</string>

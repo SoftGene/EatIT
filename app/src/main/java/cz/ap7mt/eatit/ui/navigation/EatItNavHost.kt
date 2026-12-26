@@ -35,13 +35,14 @@ fun EatItNavHost(
         startDestination = InventoryRoute,
         modifier = modifier,
     ) {
-        composable<InventoryRoute> {
+        composable<InventoryRoute> { entry ->
             InventoryScreen(
                 onOpenSettings = openSettings,
                 onOpenBatch = { batchId -> navController.navigate(BatchDetailRoute(batchId)) },
                 onScan = { navController.navigate(BarcodeScannerRoute) { launchSingleTop = true } },
                 onAddManually = { navController.navigate(AddBatchRoute()) },
                 onAddByBarcode = { code -> navController.navigate(AddBatchRoute(barcode = code)) },
+                usedUpResult = remember(entry) { UsedUpResult(entry.savedStateHandle) },
             )
         }
         composable<ShoppingRoute> {
@@ -58,7 +59,7 @@ fun EatItNavHost(
             BatchDetailScreen(
                 onBack = goBack,
                 onEdit = { batchId -> navController.navigate(EditBatchRoute(batchId)) },
-                onGone = goBack,
+                onGone = { usedUpProductId -> navController.closeDetail(usedUpProductId) },
             )
         }
         composable<BarcodeScannerRoute> {
@@ -104,6 +105,15 @@ private fun NavController.replaceScannerWith(form: AddBatchRoute) {
     navigate(form) {
         popUpTo<BarcodeScannerRoute> { inclusive = true }
     }
+}
+
+/** Closes the detail of a batch that is gone; the inventory under it offers to buy the used-up product. */
+private fun NavController.closeDetail(usedUpProductId: Long?) {
+    if (currentDestination?.hasRoute<BatchDetailRoute>() != true) return
+    if (usedUpProductId != null) {
+        previousBackStackEntry?.let { inventory -> UsedUpResult(inventory.savedStateHandle).set(usedUpProductId) }
+    }
+    popBackStack()
 }
 
 /** Closes the date scanner and leaves [result] for the form under it. A second quick tap does nothing. */

@@ -42,19 +42,22 @@ import cz.ap7mt.eatit.ui.components.expiryLabel
 import cz.ap7mt.eatit.ui.components.labelRes
 import cz.ap7mt.eatit.ui.components.statusColor
 
-/** Detail of one batch. [onGone] is called when the batch no longer exists (used up or deleted). */
+/**
+ * Detail of one batch. [onGone] is called when the batch no longer exists: with the product id
+ * when it was used up here, with null when it was deleted.
+ */
 @Composable
 fun BatchDetailScreen(
     onBack: () -> Unit,
     onEdit: (Long) -> Unit,
-    onGone: () -> Unit,
+    onGone: (usedUpProductId: Long?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BatchDetailViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.isGone) {
-        if (state.isGone) onGone()
+        if (state.isGone) onGone(state.usedUpProductId)
     }
 
     Scaffold(

@@ -9,6 +9,7 @@ import androidx.room.Room
 import cz.ap7mt.eatit.data.local.BatchDao
 import cz.ap7mt.eatit.data.local.EatItDatabase
 import cz.ap7mt.eatit.data.local.ProductDao
+import cz.ap7mt.eatit.data.local.ShoppingDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -32,6 +33,9 @@ object DataModule {
 
     @Provides
     fun provideBatchDao(database: EatItDatabase): BatchDao = database.batchDao()
+
+    @Provides
+    fun provideShoppingDao(database: EatItDatabase): ShoppingDao = database.shoppingDao()
 
     @Provides
     @Singleton

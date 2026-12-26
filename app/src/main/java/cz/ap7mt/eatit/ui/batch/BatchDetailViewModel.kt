@@ -10,6 +10,7 @@ import cz.ap7mt.eatit.domain.model.ExpiryStatus
 import cz.ap7mt.eatit.domain.repository.InventoryRepository
 import cz.ap7mt.eatit.domain.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -28,6 +29,8 @@ data class BatchDetailUiState(
     val daysLeft: Long? = null,
     /** The batch no longer exists (used up, deleted, or a wrong id): the screen closes. */
     val isGone: Boolean = false,
+    /** Set together with [isGone] when the last pieces were eaten or thrown away here. */
+    val usedUpProductId: Long? = null,
 )
 
 @HiltViewModel
@@ -41,14 +44,25 @@ class BatchDetailViewModel @Inject constructor(
     // Argument of BatchDetailRoute, stored by Navigation under the property name.
     private val batchId: Long = checkNotNull(savedStateHandle[ARG_BATCH_ID])
 
+    private data class Consumption(val isRunning: Boolean = false, val usedUpProductId: Long? = null)
+
+    private val consumption = MutableStateFlow(Consumption())
+
     // The screen does not remember the batch: it watches the database, so after
     // consume() or an edit the new values arrive by themselves.
     val uiState: StateFlow<BatchDetailUiState> = combine(
         inventoryRepository.observeBatch(batchId),
         settingsRepository.settings,
-    ) { batch, settings ->
+        consumption,
+    ) { batch, settings, consumption ->
         if (batch == null) {
-            BatchDetailUiState(isLoading = false, isGone = true)
+            // The database reports the deleted batch before consume() returns. The screen closes
+            // only after that, when it is known whether the product was used up.
+            if (consumption.isRunning) {
+                BatchDetailUiState()
+            } else {
+                BatchDetailUiState(isLoading = false, isGone = true, usedUpProductId = consumption.usedUpProductId)
+            }
         } else {
             val today = LocalDate.now(clock)
             BatchDetailUiState(
@@ -66,7 +80,12 @@ class BatchDetailViewModel @Inject constructor(
 
     /** "Snědeno" / "Vyhozeno": takes [count] pieces out and records them in the history. */
     fun consume(count: Int, kind: ConsumptionKind) {
-        viewModelScope.launch { inventoryRepository.consume(batchId, count, kind) }
+        val productId = uiState.value.batch?.product?.id
+        viewModelScope.launch {
+            consumption.value = Consumption(isRunning = true)
+            val left = inventoryRepository.consume(batchId, count, kind)
+            consumption.value = Consumption(usedUpProductId = productId.takeIf { left == 0 })
+        }
     }
 
     /** "Smazat": the batch was added by mistake, so nothing goes to the history. */

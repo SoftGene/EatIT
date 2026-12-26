@@ -9,6 +9,7 @@ import cz.ap7mt.eatit.testing.FakeSettingsRepository
 import cz.ap7mt.eatit.testing.MainDispatcherRule
 import cz.ap7mt.eatit.testing.TEST_CLOCK
 import cz.ap7mt.eatit.testing.batch
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
@@ -17,6 +18,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -89,6 +91,22 @@ class BatchDetailViewModelTest {
         vm.consume(3, ConsumptionKind.EATEN)
 
         assertTrue(vm.uiState.value.isGone)
+        assertEquals(5L, vm.uiState.value.usedUpProductId)
+    }
+
+    @Test
+    fun detailWaitsForUsedUpProductBeforeClosing() = runTest {
+        // Room may report the deleted batch before consume() returns.
+        val gate = CompletableDeferred<Unit>()
+        inventory.consumeGate = gate
+        val vm = viewModel()
+
+        vm.consume(3, ConsumptionKind.EATEN)
+        assertFalse(vm.uiState.value.isGone)
+
+        gate.complete(Unit)
+        assertTrue(vm.uiState.value.isGone)
+        assertEquals(5L, vm.uiState.value.usedUpProductId)
     }
 
     @Test
@@ -98,6 +116,7 @@ class BatchDetailViewModelTest {
         vm.delete()
 
         assertTrue(vm.uiState.value.isGone)
+        assertNull(vm.uiState.value.usedUpProductId)
         assertTrue(inventory.consumed.isEmpty())
     }
 }

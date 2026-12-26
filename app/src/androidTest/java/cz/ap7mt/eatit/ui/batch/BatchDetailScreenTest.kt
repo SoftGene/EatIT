@@ -85,6 +85,16 @@ class BatchDetailScreenTest {
     }
 
     @Test
+    fun usingUpEverythingOffersShoppingListInInventory() {
+        composeRule.onNodeWithText(str(R.string.action_eaten)).performClick()
+        repeat(2) { composeRule.onNodeWithContentDescription(str(R.string.form_increase)).performClick() }
+        dialogButton(R.string.action_eaten).performClick()
+
+        waitForText(str(R.string.restock_offer, "Jogurt"))
+        composeRule.onNodeWithText(str(R.string.inventory_empty_title)).assertIsDisplayed()
+    }
+
+    @Test
     fun deleteAsksFirstThenReturnsToInventory() {
         composeRule.onNodeWithText(str(R.string.action_delete)).performClick()
         composeRule.onNodeWithText(str(R.string.delete_title)).assertIsDisplayed()
@@ -92,6 +102,7 @@ class BatchDetailScreenTest {
         dialogButton(R.string.action_delete).performClick()
 
         waitForText(str(R.string.inventory_empty_title))
+        composeRule.onNodeWithText(str(R.string.restock_offer, "Jogurt")).assertDoesNotExist()
     }
 
     @Test

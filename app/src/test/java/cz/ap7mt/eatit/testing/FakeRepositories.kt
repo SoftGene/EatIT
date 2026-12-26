@@ -7,9 +7,11 @@ import cz.ap7mt.eatit.domain.model.Product
 import cz.ap7mt.eatit.domain.model.ProductLookup
 import cz.ap7mt.eatit.domain.model.ProductSource
 import cz.ap7mt.eatit.domain.model.Settings
+import cz.ap7mt.eatit.domain.model.ShoppingItem
 import cz.ap7mt.eatit.domain.repository.InventoryRepository
 import cz.ap7mt.eatit.domain.repository.ProductRepository
 import cz.ap7mt.eatit.domain.repository.SettingsRepository
+import cz.ap7mt.eatit.domain.repository.ShoppingRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +36,9 @@ class FakeInventoryRepository : InventoryRepository {
 
     data class Consumed(val batchId: Long, val count: Int, val kind: ConsumptionKind)
 
+    /** When set, [consume] changes the batches but answers only later: observers see the change first. */
+    var consumeGate: CompletableDeferred<Unit>? = null
+
     override fun observeBatches(): Flow<List<Batch>> = batches
 
     override fun observeBatch(id: Long): Flow<Batch?> = batches.map { list -> list.find { it.id == id } }
@@ -56,6 +61,7 @@ class FakeInventoryRepository : InventoryRepository {
         batches.update { list ->
             if (left == 0) list.filter { it.id != batchId } else list.map { if (it.id == batchId) it.copy(count = left) else it }
         }
+        consumeGate?.await()
         return left
     }
 
@@ -109,6 +115,20 @@ class FakeProductRepository : ProductRepository {
         )
         products += created
         return created
+    }
+}
+
+class FakeShoppingRepository : ShoppingRepository {
+
+    val items = MutableStateFlow<List<ShoppingItem>>(emptyList())
+
+    override suspend fun hasUnchecked(productId: Long): Boolean =
+        items.value.any { it.productId == productId && !it.checked }
+
+    override suspend fun addProduct(productId: Long, name: String): Boolean {
+        if (hasUnchecked(productId)) return false
+        items.update { it + ShoppingItem(id = it.size + 1L, productId = productId, name = name, checked = false) }
+        return true
     }
 }
 
