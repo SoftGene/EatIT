@@ -110,4 +110,9 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    constraints {
+        implementation(libs.guava) {
+            because("camera-compose 1.7.0 brings guava 33.2.1 with CVE-2026-102554, fixed in 33.7.2")
+        }
+    }
 }
