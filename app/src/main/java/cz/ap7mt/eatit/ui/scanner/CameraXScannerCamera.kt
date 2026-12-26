@@ -5,12 +5,14 @@ import android.content.pm.PackageManager
 import android.util.Log
 import android.util.Size
 import androidx.annotation.OptIn
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ExperimentalGetImage
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.InitializationException
 import androidx.camera.core.Preview
+import androidx.camera.core.TorchState
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
@@ -18,6 +20,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.Observer
 import com.google.mlkit.vision.common.InputImage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -46,15 +49,17 @@ class CameraXScannerCamera @Inject constructor(
     private val _state = MutableStateFlow(ScannerCameraState())
     override val state: StateFlow<ScannerCameraState> = _state.asStateFlow()
 
+    private var openCamera: Camera? = null
+
     // After a rotation the new screen may start before the old one has let the camera go.
     private val oneAtATime = Mutex()
 
     override suspend fun run(lifecycleOwner: LifecycleOwner, onFrame: suspend (InputImage) -> Unit) =
         oneAtATime.withLock {
-            coroutineScope { openCamera(lifecycleOwner, onFrame) }
+            coroutineScope { keepOpen(lifecycleOwner, onFrame) }
         }
 
-    private suspend fun CoroutineScope.openCamera(
+    private suspend fun CoroutineScope.keepOpen(
         lifecycleOwner: LifecycleOwner,
         onFrame: suspend (InputImage) -> Unit,
     ) {
@@ -70,19 +75,32 @@ class CameraXScannerCamera @Inject constructor(
             // so there is no way to skip the frame.close() inside.
             launch(start = CoroutineStart.UNDISPATCHED) { readFrame(frame, onFrame) }
         }
-        val provider = try {
-            ProcessCameraProvider.awaitInstance(context).apply {
-                bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
-            }
+        val provider: ProcessCameraProvider
+        val camera: Camera
+        try {
+            provider = ProcessCameraProvider.awaitInstance(context)
+            camera = provider.bindToLifecycle(
+                lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis,
+            )
         } catch (e: InitializationException) {
             return fail(e)
         } catch (e: IllegalArgumentException) {
             // The device reports a camera, but not one that can do this.
             return fail(e)
         }
+        // The system can turn the light off by itself (the app goes to the background),
+        // so the button follows the real state, not our last request.
+        val torchObserver = Observer<Int> { torch ->
+            _state.update { it.copy(isTorchOn = torch == TorchState.ON) }
+        }
+        openCamera = camera
+        _state.update { it.copy(hasTorch = camera.cameraInfo.hasFlashUnit()) }
+        camera.cameraInfo.torchState.observeForever(torchObserver)
         try {
             awaitCancellation()
         } finally {
+            openCamera = null
+            camera.cameraInfo.torchState.removeObserver(torchObserver)
             analysis.clearAnalyzer()
             provider.unbind(preview, analysis)
             _state.value = ScannerCameraState()
@@ -102,6 +120,10 @@ class CameraXScannerCamera @Inject constructor(
         } finally {
             frame.close()
         }
+    }
+
+    override fun setTorch(on: Boolean) {
+        openCamera?.takeIf { it.cameraInfo.hasFlashUnit() }?.cameraControl?.enableTorch(on)
     }
 
     private fun fail(e: Exception) {

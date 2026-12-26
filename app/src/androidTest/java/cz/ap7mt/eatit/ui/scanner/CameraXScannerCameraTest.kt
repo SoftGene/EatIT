@@ -14,7 +14,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.rule.GrantPermissionRule
 import kotlinx.coroutines.delay
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
+
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -78,6 +78,8 @@ class CameraXScannerCameraTest {
                             framesInWork.decrementAndGet()
                         }
                     },
+                    aim = Aim(hint = "", aspectRatio = 1f),
+                    onToggleTorch = {},
                     onAllow = {},
                     onBack = {},
                     onEnterManually = {},
@@ -89,9 +91,15 @@ class CameraXScannerCameraTest {
         composeRule.waitUntil(20_000) { frameSizes.size >= 10 }
         assertTrue("too small: ${frameSizes.first()}", frameSizes.first().width >= 1280)
 
+        // The emulator pretends to have a flash; on a device without one there is nothing to switch.
+        if (camera.state.value.hasTorch) {
+            composeRule.runOnUiThread { camera.setTorch(true) }
+            composeRule.waitUntil(20_000) { camera.state.value.isTorchOn }
+        }
+
         isShown.value = false
 
         composeRule.waitUntil(20_000) { camerasInUse.isEmpty() }
-        assertNull(camera.state.value.surfaceRequest)
+        assertEquals("the closed camera shows nothing", ScannerCameraState(), camera.state.value)
     }
 }

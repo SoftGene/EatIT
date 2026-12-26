@@ -29,6 +29,8 @@ class ScannerScaffoldTest {
                 access = access,
                 cameraState = cameraState,
                 onRunCamera = { clicks += "camera" },
+                aim = Aim(hint = "", aspectRatio = 1f),
+                onToggleTorch = {},
                 onAllow = { clicks += "allow" },
                 onBack = { clicks += "back" },
                 onEnterManually = { clicks += "manual" },

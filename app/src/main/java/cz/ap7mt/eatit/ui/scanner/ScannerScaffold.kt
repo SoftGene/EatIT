@@ -5,22 +5,28 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,7 +44,9 @@ fun ScannerScaffold(
     title: String,
     access: CameraAccess,
     cameraState: ScannerCameraState,
+    aim: Aim,
     onRunCamera: suspend (LifecycleOwner) -> Unit,
+    onToggleTorch: () -> Unit,
     onAllow: () -> Unit,
     onBack: () -> Unit,
     onEnterManually: () -> Unit,
@@ -50,7 +58,9 @@ fun ScannerScaffold(
         bottomBar = {
             Column(
                 Modifier
-                    .navigationBarsPadding()
+                    .windowInsetsPadding(
+                        ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                    )
                     .fillMaxWidth()
                     .padding(16.dp)
             ) {
@@ -68,7 +78,19 @@ fun ScannerScaffold(
             when {
                 access != CameraAccess.GRANTED -> CameraAccessMessage(access, onAllow)
                 cameraState.isFailed -> ScannerMessage(stringResource(R.string.scanner_camera_failed))
-                else -> CameraPreview(cameraState, onRunCamera)
+                else -> {
+                    CameraPreview(cameraState, onRunCamera)
+                    AimOverlay(aim)
+                    if (cameraState.hasTorch) {
+                        TorchButton(
+                            isOn = cameraState.isTorchOn,
+                            onClick = onToggleTorch,
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(16.dp),
+                        )
+                    }
+                }
             }
         }
     }
@@ -88,6 +110,17 @@ private fun CameraPreview(state: ScannerCameraState, onRunCamera: suspend (Lifec
         state.surfaceRequest?.let { request ->
             CameraXViewfinder(surfaceRequest = request, modifier = Modifier.fillMaxSize())
         }
+    }
+}
+
+@Composable
+private fun TorchButton(isOn: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    FilledTonalIconButton(onClick = onClick, modifier = modifier) {
+        // The icon and its label say what the button will do.
+        Icon(
+            painter = painterResource(if (isOn) R.drawable.ic_flash_off else R.drawable.ic_flash_on),
+            contentDescription = stringResource(if (isOn) R.string.scanner_torch_off else R.string.scanner_torch_on),
+        )
     }
 }
 

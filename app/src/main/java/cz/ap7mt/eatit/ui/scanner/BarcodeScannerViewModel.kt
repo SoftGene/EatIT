@@ -30,6 +30,8 @@ class BarcodeScannerViewModel @Inject constructor(
         if (_scannedCode.value == null) onCodesRead(reader.read(image))
     }
 
+    fun toggleTorch() = camera.setTorch(!cameraState.value.isTorchOn)
+
     /** The barcodes of the next frame. */
     fun onCodesRead(codes: List<String>) {
         if (_scannedCode.value != null) return

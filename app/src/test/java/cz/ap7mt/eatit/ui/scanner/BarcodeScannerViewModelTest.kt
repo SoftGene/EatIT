@@ -48,6 +48,7 @@ class BarcodeScannerViewModelTest {
         override val isPresent = false
         override val state = MutableStateFlow(ScannerCameraState())
         override suspend fun run(lifecycleOwner: LifecycleOwner, onFrame: suspend (InputImage) -> Unit) = Unit
+        override fun setTorch(on: Boolean) = Unit
     }
 
     private class FakeBarcodeReader : BarcodeReader {

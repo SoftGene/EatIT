@@ -14,6 +14,7 @@ import dagger.hilt.testing.TestInstallIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -57,6 +58,8 @@ class FakeScannerCamera @Inject constructor() : ScannerCamera {
             isOpen = false
         }
     }
+
+    override fun setTorch(on: Boolean) = state.update { it.copy(isTorchOn = on) }
 
     /** One frame that shows [picture]; returns when the screen is done with it. */
     fun show(picture: Bitmap) = runBlocking(Dispatchers.Main) { onFrame(InputImage.fromBitmap(picture, 0)) }

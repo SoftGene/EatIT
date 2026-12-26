@@ -10,6 +10,8 @@ data class ScannerCameraState(
     val surfaceRequest: SurfaceRequest? = null,
     /** The camera could not be opened. */
     val isFailed: Boolean = false,
+    val hasTorch: Boolean = false,
+    val isTorchOn: Boolean = false,
 )
 
 /** The camera behind the scanner screens. An interface, so tests can run without a camera. */
@@ -22,4 +24,7 @@ interface ScannerCamera {
      * [onFrame] gets one frame at a time; frames that come while it is busy are skipped.
      */
     suspend fun run(lifecycleOwner: LifecycleOwner, onFrame: suspend (InputImage) -> Unit)
+
+    /** Does nothing while the camera is closed or when it has no flash. */
+    fun setTorch(on: Boolean)
 }

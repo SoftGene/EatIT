@@ -44,6 +44,9 @@
     <string name="action_find">Find</string>
 
     <string name="scanner_barcode_title">Scan barcode</string>
+    <string name="scanner_barcode_hint">Point at a barcode</string>
+    <string name="scanner_torch_on">Turn on the light</string>
+    <string name="scanner_torch_off">Turn off the light</string>
     <string name="scanner_enter_manually">Enter manually</string>
     <string name="scanner_permission_title">EatIT needs the camera to scan</string>
     <string name="scanner_permission_blocked">The camera is blocked for EatIT. Allow it in the app settings.</string>

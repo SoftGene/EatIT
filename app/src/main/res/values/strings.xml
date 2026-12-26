@@ -46,6 +46,9 @@
     <string name="action_find">Hledat</string>
 
     <string name="scanner_barcode_title">Skenovat čárový kód</string>
+    <string name="scanner_barcode_hint">Namiř na čárový kód</string>
+    <string name="scanner_torch_on">Zapnout svítilnu</string>
+    <string name="scanner_torch_off">Vypnout svítilnu</string>
     <string name="scanner_enter_manually">Zadat ručně</string>
     <string name="scanner_permission_title">EatIT potřebuje kameru ke skenování</string>
     <string name="scanner_permission_blocked">Kamera je pro EatIT zakázaná. Povol ji v nastavení aplikace.</string>
