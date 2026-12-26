@@ -32,7 +32,8 @@ android {
         release {
             // R8 shrinks, optimises and obfuscates the whole app (our code and every library),
             // and unused resources are removed. Libraries bring their own keep rules
-            // (Retrofit, OkHttp, kotlinx.serialization, Room, Hilt), so no rules file is needed.
+            // (Retrofit, OkHttp, kotlinx.serialization, Room, Hilt, CameraX, ML Kit);
+            // the one we add ourselves is in src/main/keepRules.
             isMinifyEnabled = true
             isShrinkResources = true
             optimization {

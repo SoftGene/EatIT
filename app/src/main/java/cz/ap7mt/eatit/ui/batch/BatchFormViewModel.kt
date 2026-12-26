@@ -75,10 +75,9 @@ class BatchFormViewModel @Inject constructor(
 
     private var searchJob: Job? = null
 
-    init {
-        viewModelScope.launch {
-            if (savedStateHandle.contains(KEY_COUNT)) restoreDraft() else loadStart()
-        }
+    /** Fills the form: from the draft when there is one, otherwise from the route arguments. */
+    private val starting: Job = viewModelScope.launch {
+        if (savedStateHandle.contains(KEY_COUNT)) restoreDraft() else loadStart()
     }
 
     fun onNameChange(name: String) {
@@ -110,6 +109,17 @@ class BatchFormViewModel @Inject constructor(
     fun decrement() = edit { it.copy(count = (it.count - 1).coerceAtLeast(COUNT_RANGE.first)) }
 
     fun setExpiryDate(date: LocalDate?) = edit { it.copy(expiryDate = date) }
+
+    /**
+     * The date that the scanner returned. After process death it can come before the draft
+     * is read back; changing the form then would overwrite the draft with an empty one.
+     */
+    fun onDateScanned(date: LocalDate) {
+        viewModelScope.launch {
+            starting.join()
+            setExpiryDate(date)
+        }
+    }
 
     fun save() {
         val state = _uiState.value

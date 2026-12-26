@@ -11,6 +11,7 @@ import cz.ap7mt.eatit.testing.MainDispatcherRule
 import cz.ap7mt.eatit.testing.TODAY
 import cz.ap7mt.eatit.testing.batch
 import cz.ap7mt.eatit.testing.product
+import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -284,5 +285,54 @@ class BatchFormViewModelTest {
         assertEquals(Location.FREEZER, restored.location)
         assertEquals(2, restored.count)
         assertEquals(TODAY, restored.expiryDate)
+    }
+
+    @Test
+    fun scannedDateIsSavedWithBatch() {
+        val vm = viewModel()
+        vm.onNameChange("Jogurt")
+
+        vm.onDateScanned(TODAY.plusDays(30))
+
+        assertEquals(TODAY.plusDays(30), vm.uiState.value.expiryDate)
+        vm.save()
+        assertEquals(TODAY.plusDays(30), inventory.added.single().expiryDate)
+    }
+
+    @Test
+    fun scannedDateSurvivesRecreation() {
+        val savedState = SavedStateHandle()
+        viewModel(savedState).onDateScanned(TODAY.plusDays(30))
+
+        assertEquals(TODAY.plusDays(30), viewModel(savedState).uiState.value.expiryDate)
+    }
+
+    @Test
+    fun dateScannedBeforeDraftIsRestoredDoesNotDamageDraft() {
+        // The process was killed while the scanner was open: the form is created again
+        // and gets the date at once, while the product of its draft is still being read.
+        products.products += product(id = 5, name = "Kefír", barcode = "8590001")
+        val gate = CompletableDeferred<Unit>()
+        products.getByIdGate = gate
+        val vm = viewModel(
+            SavedStateHandle(
+                mapOf(
+                    "barcode" to "8590001",
+                    "form_product_id" to 5L,
+                    "form_location" to "PANTRY",
+                    "form_count" to 4,
+                    "form_expiry" to TODAY.toEpochDay(),
+                )
+            )
+        )
+
+        vm.onDateScanned(TODAY.plusDays(30))
+        gate.complete(Unit)
+
+        val state = vm.uiState.value
+        assertEquals("Kefír", state.product?.name)
+        assertEquals(Location.PANTRY, state.location)
+        assertEquals(4, state.count)
+        assertEquals(TODAY.plusDays(30), state.expiryDate)
     }
 }

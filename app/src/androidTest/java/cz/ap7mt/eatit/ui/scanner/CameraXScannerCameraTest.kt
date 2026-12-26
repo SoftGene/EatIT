@@ -12,7 +12,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.rule.GrantPermissionRule
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 
 import org.junit.Assert.assertTrue
@@ -89,7 +94,11 @@ class CameraXScannerCameraTest {
         composeRule.waitUntil(20_000) { camera.state.value.surfaceRequest != null && camerasInUse.isNotEmpty() }
         // A frame that is not closed blocks the next one, so a steady stream means that all were closed.
         composeRule.waitUntil(20_000) { frameSizes.size >= 10 }
-        assertTrue("too small: ${frameSizes.first()}", frameSizes.first().width >= 1280)
+        val frame = frameSizes.first()
+        assertTrue("too small: $frame", frame.width >= 1280)
+        // Same shape, same field of view: whatever the user sees can be read.
+        val shown = camera.state.value.surfaceRequest!!.resolution
+        assertEquals("preview $shown, frame $frame", shown.width * frame.height, shown.height * frame.width)
 
         // The emulator pretends to have a flash; on a device without one there is nothing to switch.
         if (camera.state.value.hasTorch) {
@@ -101,5 +110,17 @@ class CameraXScannerCameraTest {
 
         composeRule.waitUntil(20_000) { camerasInUse.isEmpty() }
         assertEquals("the closed camera shows nothing", ScannerCameraState(), camera.state.value)
+    }
+
+    @Test
+    fun cameraIsReleasedWhenCancelledFromAnotherThread() {
+        val job = CoroutineScope(Dispatchers.Default).launch {
+            camera.run(composeRule.activity) {}
+        }
+        composeRule.waitUntil(20_000) { camerasInUse.isNotEmpty() }
+
+        runBlocking { job.cancelAndJoin() }
+
+        composeRule.waitUntil(20_000) { camerasInUse.isEmpty() }
     }
 }

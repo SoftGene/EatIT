@@ -11,6 +11,7 @@ import cz.ap7mt.eatit.domain.repository.InventoryRepository
 import cz.ap7mt.eatit.domain.repository.ProductRepository
 import cz.ap7mt.eatit.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -67,7 +68,13 @@ class FakeProductRepository : ProductRepository {
 
     val products = mutableListOf<Product>()
 
-    override suspend fun getById(id: Long): Product? = products.find { it.id == id }
+    /** When set, [getById] waits for it, like a database that has not answered yet. */
+    var getByIdGate: CompletableDeferred<Unit>? = null
+
+    override suspend fun getById(id: Long): Product? {
+        getByIdGate?.await()
+        return products.find { it.id == id }
+    }
 
     override suspend fun findByBarcode(barcode: String): Product? = products.find { it.barcode == barcode }
 

@@ -22,6 +22,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.math.min
 
+/** Kept free above and below the frame. */
+private val HINT_SPACE = 56.dp
+
 /** What the user should put in the frame, and the shape of that frame (width / height). */
 data class Aim(val hint: String, val aspectRatio: Float)
 
@@ -33,8 +36,9 @@ data class Aim(val hint: String, val aspectRatio: Float)
 fun AimOverlay(aim: Aim, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) {
-            // The frame also has to fit into a low, wide preview when the phone lies on its side.
-            val width = min(size.width * 0.8f, size.height * 0.5f * aim.aspectRatio)
+            // When the phone lies on its side the preview is low: the frame leaves room for the hint.
+            val maxHeight = (size.height - 2 * HINT_SPACE.toPx()).coerceAtLeast(0f)
+            val width = min(size.width * 0.8f, maxHeight * aim.aspectRatio)
             val height = width / aim.aspectRatio
             val frame = RoundRect(
                 Rect(Offset(center.x - width / 2, center.y - height / 2), Size(width, height)),
@@ -55,7 +59,7 @@ fun AimOverlay(aim: Aim, modifier: Modifier = Modifier) {
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(24.dp),
+                .padding(16.dp),
         )
     }
 }

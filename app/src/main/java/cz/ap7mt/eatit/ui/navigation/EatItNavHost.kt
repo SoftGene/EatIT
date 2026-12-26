@@ -1,6 +1,7 @@
 package cz.ap7mt.eatit.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -11,6 +12,7 @@ import cz.ap7mt.eatit.ui.batch.BatchDetailScreen
 import cz.ap7mt.eatit.ui.batch.BatchFormScreen
 import cz.ap7mt.eatit.ui.inventory.InventoryScreen
 import cz.ap7mt.eatit.ui.scanner.BarcodeScannerScreen
+import cz.ap7mt.eatit.ui.scanner.DateScannerScreen
 import cz.ap7mt.eatit.ui.shopping.ShoppingScreen
 import cz.ap7mt.eatit.ui.stats.StatsScreen
 import cz.ap7mt.eatit.ui.settings.SettingsScreen
@@ -24,6 +26,9 @@ fun EatItNavHost(
         navController.navigate(SettingsRoute) { launchSingleTop = true }
     }
     val goBack: () -> Unit = { navController.navigateUp() }
+    val openDateScanner: () -> Unit = {
+        navController.navigate(DateScannerRoute) { launchSingleTop = true }
+    }
 
     NavHost(
         navController = navController,
@@ -64,11 +69,28 @@ fun EatItNavHost(
             )
         }
         // Both form routes use one screen; BatchFormViewModel reads batchId / barcode itself.
-        composable<AddBatchRoute> {
-            BatchFormScreen(onBack = goBack, onDone = goBack)
+        composable<AddBatchRoute> { entry ->
+            BatchFormScreen(
+                onBack = goBack,
+                onDone = goBack,
+                onScanDate = openDateScanner,
+                dateScanResult = remember(entry) { DateScanResult(entry.savedStateHandle) },
+            )
         }
-        composable<EditBatchRoute> {
-            BatchFormScreen(onBack = goBack, onDone = goBack)
+        composable<EditBatchRoute> { entry ->
+            BatchFormScreen(
+                onBack = goBack,
+                onDone = goBack,
+                onScanDate = openDateScanner,
+                dateScanResult = remember(entry) { DateScanResult(entry.savedStateHandle) },
+            )
+        }
+        composable<DateScannerRoute> {
+            DateScannerScreen(
+                onUseDate = { date -> navController.returnToForm { setDate(date) } },
+                onBack = goBack,
+                onEnterManually = { navController.returnToForm { askForCalendar() } },
+            )
         }
     }
 }
@@ -82,4 +104,11 @@ private fun NavController.replaceScannerWith(form: AddBatchRoute) {
     navigate(form) {
         popUpTo<BarcodeScannerRoute> { inclusive = true }
     }
+}
+
+/** Closes the date scanner and leaves [result] for the form under it. A second quick tap does nothing. */
+private fun NavController.returnToForm(result: DateScanResult.() -> Unit) {
+    if (currentDestination?.hasRoute<DateScannerRoute>() != true) return
+    previousBackStackEntry?.let { form -> DateScanResult(form.savedStateHandle).result() }
+    popBackStack()
 }

@@ -5,7 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -55,6 +55,7 @@ import cz.ap7mt.eatit.ui.components.BackTopBar
 import cz.ap7mt.eatit.ui.components.CountStepper
 import cz.ap7mt.eatit.ui.components.formatDate
 import cz.ap7mt.eatit.ui.components.labelRes
+import cz.ap7mt.eatit.ui.navigation.DateScanResult
 import java.time.LocalDate
 
 /** Add or edit form. [onDone] is called after saving, and when the edited batch is gone. */
@@ -62,10 +63,22 @@ import java.time.LocalDate
 fun BatchFormScreen(
     onBack: () -> Unit,
     onDone: () -> Unit,
+    onScanDate: () -> Unit,
+    dateScanResult: DateScanResult,
     modifier: Modifier = Modifier,
     viewModel: BatchFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var showCalendar by rememberSaveable { mutableStateOf(false) }
+
+    // Take what the date scanner left, once.
+    val scannedEpochDay by dateScanResult.scannedEpochDay.collectAsStateWithLifecycle()
+    val openCalendar by dateScanResult.openCalendar.collectAsStateWithLifecycle()
+    LaunchedEffect(scannedEpochDay, openCalendar) {
+        scannedEpochDay?.let { viewModel.onDateScanned(LocalDate.ofEpochDay(it)) }
+        if (openCalendar) showCalendar = true
+        dateScanResult.clear()
+    }
 
     // isDone is a one-time signal: leave the screen once it turns true.
     LaunchedEffect(state.isDone) {
@@ -94,6 +107,9 @@ fun BatchFormScreen(
         onIncrement = viewModel::increment,
         onDecrement = viewModel::decrement,
         onExpiryChange = viewModel::setExpiryDate,
+        showCalendar = showCalendar,
+        onShowCalendarChange = { showCalendar = it },
+        onScanDate = onScanDate,
         onSave = viewModel::save,
         modifier = modifier,
     )
@@ -111,6 +127,9 @@ private fun BatchFormContent(
     onIncrement: () -> Unit,
     onDecrement: () -> Unit,
     onExpiryChange: (LocalDate?) -> Unit,
+    showCalendar: Boolean,
+    onShowCalendarChange: (Boolean) -> Unit,
+    onScanDate: () -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -150,7 +169,13 @@ private fun BatchFormContent(
             )
 
             SectionLabel(R.string.form_expiry)
-            ExpiryField(date = state.expiryDate, onChange = onExpiryChange)
+            ExpiryField(
+                date = state.expiryDate,
+                onChange = onExpiryChange,
+                showCalendar = showCalendar,
+                onShowCalendarChange = onShowCalendarChange,
+                onScan = onScanDate,
+            )
 
             Button(
                 onClick = onSave,
@@ -234,14 +259,24 @@ private fun LocationPicker(selected: Location, onSelect: (Location) -> Unit) {
     }
 }
 
-/** Shows the date (or "Vybrat datum") and opens a calendar; the cross clears the date. */
+/**
+ * Shows the date (or "Vybrat datum") and opens a calendar; the cross clears the date.
+ * "Naskenovat datum" opens the camera; on a narrow screen it moves to the next line.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ExpiryField(date: LocalDate?, onChange: (LocalDate?) -> Unit) {
-    var showPicker by rememberSaveable { mutableStateOf(false) }
-
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        OutlinedButton(onClick = { showPicker = true }) {
+private fun ExpiryField(
+    date: LocalDate?,
+    onChange: (LocalDate?) -> Unit,
+    showCalendar: Boolean,
+    onShowCalendarChange: (Boolean) -> Unit,
+    onScan: () -> Unit,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        OutlinedButton(onClick = { onShowCalendarChange(true) }) {
             Text(date?.let { formatDate(it) } ?: stringResource(R.string.form_pick_date))
         }
         if (date != null) {
@@ -249,21 +284,22 @@ private fun ExpiryField(date: LocalDate?, onChange: (LocalDate?) -> Unit) {
                 Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.form_clear_date))
             }
         }
+        TextButton(onClick = onScan) { Text(stringResource(R.string.form_scan_date)) }
     }
 
-    if (showPicker) {
+    if (showCalendar) {
         // DatePicker works in UTC milliseconds; a LocalDate is converted at midnight UTC and back.
         val pickerState = rememberDatePickerState(initialSelectedDateMillis = date?.let { it.toEpochDay() * MILLIS_PER_DAY })
         DatePickerDialog(
-            onDismissRequest = { showPicker = false },
+            onDismissRequest = { onShowCalendarChange(false) },
             confirmButton = {
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let { onChange(LocalDate.ofEpochDay(it / MILLIS_PER_DAY)) }
-                    showPicker = false
+                    onShowCalendarChange(false)
                 }) { Text(stringResource(R.string.action_ok)) }
             },
             dismissButton = {
-                TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = { onShowCalendarChange(false) }) { Text(stringResource(R.string.action_cancel)) }
             },
         ) {
             DatePicker(state = pickerState)

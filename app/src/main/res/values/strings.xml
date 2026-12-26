@@ -72,6 +72,7 @@
     <string name="form_increase">Přidat</string>
     <string name="form_expiry">Spotřebovat do</string>
     <string name="form_pick_date">Vybrat datum</string>
+    <string name="form_scan_date">Naskenovat datum</string>
     <string name="form_clear_date">Smazat datum</string>
     <string name="form_barcode">Čárový kód %1$s</string>
     <string name="lookup_not_found">Produkt nebyl nalezen</string>

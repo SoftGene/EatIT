@@ -25,9 +25,10 @@ import com.google.mlkit.vision.common.InputImage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.coroutineScope
+
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -54,21 +55,22 @@ class CameraXScannerCamera @Inject constructor(
     // After a rotation the new screen may start before the old one has let the camera go.
     private val oneAtATime = Mutex()
 
+    // CameraX is opened, watched and closed on the main thread only, whoever calls or cancels this.
     override suspend fun run(lifecycleOwner: LifecycleOwner, onFrame: suspend (InputImage) -> Unit) =
         oneAtATime.withLock {
-            coroutineScope { keepOpen(lifecycleOwner, onFrame) }
+            withContext(Dispatchers.Main.immediate) { keepOpen(lifecycleOwner, onFrame) }
         }
 
     private suspend fun CoroutineScope.keepOpen(
         lifecycleOwner: LifecycleOwner,
         onFrame: suspend (InputImage) -> Unit,
     ) {
-        val preview = Preview.Builder().build().apply {
+        val preview = Preview.Builder().setResolutionSelector(PICTURE).build().apply {
             setSurfaceProvider { request -> _state.update { it.copy(surfaceRequest = request) } }
         }
         val analysis = ImageAnalysis.Builder()
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-            .setResolutionSelector(FRAME_SIZE)
+            .setResolutionSelector(PICTURE)
             .build()
         analysis.setAnalyzer(ContextCompat.getMainExecutor(context)) { frame ->
             // UNDISPATCHED: the block starts even when the screen is just closing,
@@ -132,11 +134,15 @@ class CameraXScannerCamera @Inject constructor(
     }
 
     private companion object {
-        /** The default 640×480 is too coarse for small print and thin bars. */
-        val FRAME_SIZE: ResolutionSelector = ResolutionSelector.Builder()
-            .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
+        /**
+         * One size for the preview and for ML Kit: with different shapes ML Kit gets a narrower
+         * picture, and a code at the edge is on the screen but is never read. The default
+         * 640×480 for analysis is too coarse for small print and thin bars.
+         */
+        val PICTURE: ResolutionSelector = ResolutionSelector.Builder()
+            .setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY)
             .setResolutionStrategy(
-                ResolutionStrategy(Size(1280, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)
+                ResolutionStrategy(Size(1280, 960), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)
             )
             .build()
     }
