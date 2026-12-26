@@ -28,8 +28,24 @@ android {
         buildConfigField("String", "REPOSITORY_URL", "\"https://github.com/SoftGene/EatIT\"")
     }
 
+    // The signing key and its password live outside the repository, in ~/.gradle/gradle.properties.
+    // Without them (a clean clone) the release APK is built unsigned.
+    val keystoreFile = providers.gradleProperty("EATIT_KEYSTORE_FILE").orNull
+    if (keystoreFile != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(keystoreFile)
+                storePassword = providers.gradleProperty("EATIT_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.gradleProperty("EATIT_KEY_ALIAS").get()
+                // keytool makes PKCS12 stores, where the key has the same password as the store.
+                keyPassword = storePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             // R8 shrinks, optimises and obfuscates the whole app (our code and every library),
             // and unused resources are removed. Libraries bring their own keep rules
             // (Retrofit, OkHttp, kotlinx.serialization, Room, Hilt, CameraX, ML Kit);
