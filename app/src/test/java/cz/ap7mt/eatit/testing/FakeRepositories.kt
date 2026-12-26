@@ -125,13 +125,29 @@ class FakeShoppingRepository : ShoppingRepository {
 
     val items = MutableStateFlow<List<ShoppingItem>>(emptyList())
 
+    override fun observeItems(): Flow<List<ShoppingItem>> = items
+
     override suspend fun hasUnchecked(productId: Long): Boolean =
         items.value.any { it.productId == productId && !it.checked }
 
     override suspend fun addProduct(productId: Long, name: String): Boolean {
         if (hasUnchecked(productId)) return false
-        items.update { it + ShoppingItem(id = it.size + 1L, productId = productId, name = name, checked = false) }
+        add(productId, name)
         return true
+    }
+
+    override suspend fun addText(name: String) = add(productId = null, name = name)
+
+    override suspend fun setChecked(id: Long, checked: Boolean) {
+        items.update { list -> list.map { if (it.id == id) it.copy(checked = checked) else it } }
+    }
+
+    override suspend fun deleteChecked() {
+        items.update { list -> list.filter { !it.checked } }
+    }
+
+    private fun add(productId: Long?, name: String) {
+        items.update { it + ShoppingItem(id = it.size + 1L, productId = productId, name = name, checked = false) }
     }
 }
 

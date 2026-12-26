@@ -25,3 +25,11 @@ interface ProductRepository {
     /** Adds a product typed in by hand and returns it with its new id. */
     suspend fun createManual(name: String, barcode: String?): Product
 }
+
+private const val MIN_SUGGESTION_QUERY = 2
+
+/** Suggestions under a name field: nothing until two characters are typed. */
+suspend fun ProductRepository.suggestionsFor(typed: String): List<Product> {
+    val query = typed.trim()
+    return if (query.length < MIN_SUGGESTION_QUERY) emptyList() else search(query)
+}

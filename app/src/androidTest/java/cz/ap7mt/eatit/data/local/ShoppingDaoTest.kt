@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import cz.ap7mt.eatit.data.local.entity.ProductEntity
 import cz.ap7mt.eatit.data.local.entity.ShoppingItemEntity
 import cz.ap7mt.eatit.domain.model.ProductSource
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -92,5 +93,49 @@ class ShoppingDaoTest {
         assertTrue(shopping.addProduct(item("Mléko", milk)))
 
         assertEquals(listOf("Mléko:1", "Mléko:0"), rows())
+    }
+
+    @Test
+    fun freeTextCanRepeat() = runTest {
+        assertTrue(shopping.addProduct(item("Svíčky")))
+        assertTrue(shopping.addProduct(item("Svíčky")))
+
+        assertEquals(listOf("Svíčky:0", "Svíčky:0"), rows())
+    }
+
+    @Test
+    fun itemsToBuyComeFirstNewestOnTop() = runTest {
+        shopping.insert(item("Bought new", checked = true, createdAt = now.plusSeconds(60)))
+        shopping.insert(item("Old", createdAt = now))
+        shopping.insert(item("New", createdAt = now.plusSeconds(30)))
+        shopping.insert(item("New, same moment", createdAt = now.plusSeconds(30)))
+        shopping.insert(item("Bought old", checked = true, createdAt = now))
+
+        assertEquals(
+            listOf("New, same moment", "New", "Old", "Bought new", "Bought old"),
+            shopping.observeAll().first().map { it.name },
+        )
+    }
+
+    @Test
+    fun checkingChangesOnlyThatItem() = runTest {
+        val candles = shopping.insert(item("Svíčky"))
+        shopping.insert(item("Chléb"))
+
+        shopping.setChecked(candles, true)
+        assertEquals(listOf("Svíčky:1", "Chléb:0"), rows())
+
+        shopping.setChecked(candles, false)
+        assertEquals(listOf("Svíčky:0", "Chléb:0"), rows())
+    }
+
+    @Test
+    fun deletingBoughtKeepsTheRest() = runTest {
+        shopping.insert(item("Svíčky", checked = true))
+        shopping.insert(item("Chléb"))
+
+        shopping.deleteChecked()
+
+        assertEquals(listOf("Chléb:0"), rows())
     }
 }

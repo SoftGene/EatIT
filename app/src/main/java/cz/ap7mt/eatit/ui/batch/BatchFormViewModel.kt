@@ -8,6 +8,7 @@ import cz.ap7mt.eatit.domain.model.Product
 import cz.ap7mt.eatit.domain.model.ProductLookup
 import cz.ap7mt.eatit.domain.repository.InventoryRepository
 import cz.ap7mt.eatit.domain.repository.ProductRepository
+import cz.ap7mt.eatit.domain.repository.suggestionsFor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -85,8 +86,7 @@ class BatchFormViewModel @Inject constructor(
         edit { it.copy(name = name) }
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            val query = name.trim()
-            val found = if (query.length < MIN_QUERY) emptyList() else productRepository.search(query)
+            val found = productRepository.suggestionsFor(name)
             _uiState.update { it.copy(suggestions = found) }
         }
     }
@@ -212,7 +212,6 @@ class BatchFormViewModel @Inject constructor(
 
     companion object {
         val COUNT_RANGE = 1..99
-        private const val MIN_QUERY = 2
 
         const val ARG_BATCH_ID = "batchId"
         const val ARG_BARCODE = "barcode"
