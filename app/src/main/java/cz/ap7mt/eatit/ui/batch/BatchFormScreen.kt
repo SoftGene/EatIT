@@ -1,7 +1,6 @@
 package cz.ap7mt.eatit.ui.batch
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -53,6 +51,7 @@ import cz.ap7mt.eatit.domain.model.Location
 import cz.ap7mt.eatit.domain.model.Product
 import cz.ap7mt.eatit.ui.components.BackTopBar
 import cz.ap7mt.eatit.ui.components.CountStepper
+import cz.ap7mt.eatit.ui.components.SuggestionList
 import cz.ap7mt.eatit.ui.components.formatDate
 import cz.ap7mt.eatit.ui.components.labelRes
 import cz.ap7mt.eatit.ui.navigation.DateScanResult
@@ -225,14 +224,7 @@ private fun ProductSection(
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
-            state.suggestions.forEach { suggestion ->
-                ListItem(
-                    modifier = Modifier.clickable { onPickSuggestion(suggestion) },
-                    supportingContent = suggestion.brand?.let { brand -> { Text(brand) } },
-                ) {
-                    Text(suggestion.name)
-                }
-            }
+            SuggestionList(suggestions = state.suggestions, onPick = onPickSuggestion)
         }
     }
 }

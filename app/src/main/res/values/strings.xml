@@ -10,8 +10,6 @@
     <string name="action_settings">Nastavení</string>
     <string name="action_back">Zpět</string>
 
-    <string name="placeholder_coming_soon">Tady brzy něco bude.</string>
-
     <string name="location_fridge">Lednice</string>
     <string name="location_freezer">Mrazák</string>
     <string name="location_pantry">Spíž</string>
@@ -95,6 +93,12 @@
     <string name="consume_title">Kolik kusů?</string>
     <string name="delete_title">Smazat zásobu?</string>
     <string name="delete_text">Pro zásoby přidané omylem. Do statistik se nezapočítá.</string>
+
+    <string name="shopping_add_label">Přidat položku</string>
+    <string name="shopping_bought">Koupeno</string>
+    <string name="shopping_delete_bought">Smazat koupené</string>
+    <string name="shopping_empty_title">Nákupní seznam je prázdný</string>
+    <string name="shopping_empty_hint">Nahoru napiš, co je potřeba koupit</string>
 
     <string name="stats_last_30_days">30 dní</string>
     <plurals name="stats_pieces">

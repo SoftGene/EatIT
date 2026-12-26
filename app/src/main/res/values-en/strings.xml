@@ -10,8 +10,6 @@
     <string name="action_settings">Settings</string>
     <string name="action_back">Back</string>
 
-    <string name="placeholder_coming_soon">Something will be here soon.</string>
-
     <string name="location_fridge">Fridge</string>
     <string name="location_freezer">Freezer</string>
     <string name="location_pantry">Pantry</string>
@@ -93,6 +91,12 @@
     <string name="consume_title">How many?</string>
     <string name="delete_title">Delete this item?</string>
     <string name="delete_text">For items added by mistake. It won\'t count in statistics.</string>
+
+    <string name="shopping_add_label">Add an item</string>
+    <string name="shopping_bought">Bought</string>
+    <string name="shopping_delete_bought">Delete bought</string>
+    <string name="shopping_empty_title">The shopping list is empty</string>
+    <string name="shopping_empty_hint">Type above what you need to buy</string>
 
     <string name="stats_last_30_days">30 days</string>
     <plurals name="stats_pieces">
