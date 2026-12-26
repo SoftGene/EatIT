@@ -2,6 +2,7 @@ package cz.ap7mt.eatit.ui.scanner
 
 import androidx.camera.core.SurfaceRequest
 import androidx.lifecycle.LifecycleOwner
+import com.google.mlkit.vision.common.InputImage
 import kotlinx.coroutines.flow.StateFlow
 
 data class ScannerCameraState(
@@ -16,6 +17,9 @@ interface ScannerCamera {
     val isPresent: Boolean
     val state: StateFlow<ScannerCameraState>
 
-    /** Keeps the camera open until the calling coroutine is cancelled, then releases it. */
-    suspend fun run(lifecycleOwner: LifecycleOwner)
+    /**
+     * Keeps the camera open until the calling coroutine is cancelled, then releases it.
+     * [onFrame] gets one frame at a time; frames that come while it is busy are skipped.
+     */
+    suspend fun run(lifecycleOwner: LifecycleOwner, onFrame: suspend (InputImage) -> Unit)
 }

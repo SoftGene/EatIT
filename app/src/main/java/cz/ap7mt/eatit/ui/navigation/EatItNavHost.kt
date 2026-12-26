@@ -58,6 +58,7 @@ fun EatItNavHost(
         }
         composable<BarcodeScannerRoute> {
             BarcodeScannerScreen(
+                onScanned = { code -> navController.replaceScannerWith(AddBatchRoute(barcode = code)) },
                 onBack = goBack,
                 onEnterManually = { navController.replaceScannerWith(AddBatchRoute()) },
             )

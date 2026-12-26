@@ -5,18 +5,24 @@ import android.content.Context
 import android.hardware.camera2.CameraManager
 import android.os.Handler
 import android.os.Looper
+import android.util.Size
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.rule.GrantPermissionRule
+import kotlinx.coroutines.delay
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 
 /** The real CameraX code with the emulator's virtual camera. Skipped on a device without one. */
 class CameraXScannerCameraTest {
@@ -28,6 +34,9 @@ class CameraXScannerCameraTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var camera: CameraXScannerCamera
+
+    private val framesInWork = AtomicInteger()
+    private val frameSizes = CopyOnWriteArrayList<Size>()
 
     /** Cameras that some app holds right now, as the system reports them. */
     private val camerasInUse: MutableSet<String> = ConcurrentHashMap.newKeySet()
@@ -52,7 +61,7 @@ class CameraXScannerCameraTest {
     }
 
     @Test
-    fun previewOpensCameraAndLeavingReleasesIt() {
+    fun openCameraSendsFramesAndLeavingReleasesIt() {
         val isShown = mutableStateOf(true)
         composeRule.setContent {
             val state by camera.state.collectAsState()
@@ -61,7 +70,14 @@ class CameraXScannerCameraTest {
                     title = "",
                     access = CameraAccess.GRANTED,
                     cameraState = state,
-                    onRunCamera = camera::run,
+                    onRunCamera = { owner ->
+                        camera.run(owner) { image ->
+                            assertEquals("frames must come one at a time", 1, framesInWork.incrementAndGet())
+                            delay(20)
+                            frameSizes += Size(image.width, image.height)
+                            framesInWork.decrementAndGet()
+                        }
+                    },
                     onAllow = {},
                     onBack = {},
                     onEnterManually = {},
@@ -69,6 +85,9 @@ class CameraXScannerCameraTest {
             }
         }
         composeRule.waitUntil(20_000) { camera.state.value.surfaceRequest != null && camerasInUse.isNotEmpty() }
+        // A frame that is not closed blocks the next one, so a steady stream means that all were closed.
+        composeRule.waitUntil(20_000) { frameSizes.size >= 10 }
+        assertTrue("too small: ${frameSizes.first()}", frameSizes.first().width >= 1280)
 
         isShown.value = false
 
