@@ -110,6 +110,9 @@
     <string name="stats_top_thrown">Thrown away most often</string>
     <string name="stats_empty">No data yet</string>
 
+    <string name="settings_digest_title">Daily digest</string>
+    <string name="settings_digest_hint">A daily reminder around 8:00 of what is about to expire.</string>
+    <string name="settings_digest_blocked">Notifications are blocked</string>
     <string name="settings_threshold_title">Warn in advance</string>
     <string name="settings_threshold_hint">How many days before the date an item is marked as expiring soon.</string>
     <plurals name="settings_days">

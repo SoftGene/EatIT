@@ -7,6 +7,9 @@ import java.time.LocalDate
 /** Shows the daily digest to the user. The domain does not know that it is an Android notification. */
 interface DigestNotifier {
 
+    /** False when the user has blocked notifications of the app in Android. */
+    fun isAllowed(): Boolean
+
     /** Returns true only if the digest was really shown: the user can block notifications in Android. */
     fun show(digest: Digest): Boolean
 }

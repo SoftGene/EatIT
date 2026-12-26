@@ -18,17 +18,19 @@ abstract class TestNotificationModule {
     abstract fun bindDigestNotifier(fake: FakeDigestNotifier): DigestNotifier
 }
 
-/** Set [isAllowed] to false to act like a user who blocked notifications in Android. */
+/** Set [allowed] to false to act like a user who blocked notifications in Android. */
 @Singleton
 class FakeDigestNotifier @Inject constructor() : DigestNotifier {
 
     @Volatile
-    var isAllowed: Boolean = true
+    var allowed: Boolean = true
 
     val shown = mutableListOf<Digest>()
 
+    override fun isAllowed(): Boolean = allowed
+
     override fun show(digest: Digest): Boolean {
-        if (isAllowed) shown += digest
-        return isAllowed
+        if (allowed) shown += digest
+        return allowed
     }
 }

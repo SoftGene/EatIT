@@ -1,5 +1,7 @@
 package cz.ap7mt.eatit.testing
 
+import cz.ap7mt.eatit.domain.expiry.Digest
+import cz.ap7mt.eatit.domain.expiry.DigestNotifier
 import cz.ap7mt.eatit.domain.model.Batch
 import cz.ap7mt.eatit.domain.model.ConsumptionKind
 import cz.ap7mt.eatit.domain.model.Location
@@ -156,6 +158,16 @@ class FakeStatsRepository : StatsRepository {
     val stats = StatsPeriod.entries.associateWith { MutableStateFlow(Stats()) }
 
     override fun observeStats(period: StatsPeriod): Flow<Stats> = stats.getValue(period)
+}
+
+/** Set [allowed] to false to act like a user who blocked notifications in Android. */
+class FakeDigestNotifier : DigestNotifier {
+
+    var allowed = true
+
+    override fun isAllowed(): Boolean = allowed
+
+    override fun show(digest: Digest): Boolean = allowed
 }
 
 class FakeSettingsRepository : SettingsRepository {

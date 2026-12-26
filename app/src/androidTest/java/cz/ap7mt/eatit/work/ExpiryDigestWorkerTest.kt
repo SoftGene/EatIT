@@ -115,13 +115,13 @@ class ExpiryDigestWorkerTest {
     fun dayBlockedByAndroidIsNotRecorded() = runBlocking {
         settings.setNotificationsEnabled(true)
         add("Mléko", days = 0)
-        notifier.isAllowed = false
+        notifier.allowed = false
 
         assertEquals(Result.success(), runWorker())
         assertEquals(null, lastDigestDay())
 
         // Allowed again on the same day: the digest is not lost.
-        notifier.isAllowed = true
+        notifier.allowed = true
         runWorker()
         assertEquals(listOf(milkToday), notifier.shown)
         assertEquals(today, lastDigestDay())

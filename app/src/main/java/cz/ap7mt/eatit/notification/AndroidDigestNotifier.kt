@@ -44,7 +44,7 @@ class AndroidDigestNotifier @Inject constructor(
     }
 
     /** The user can block the whole app or only this channel; notify() would then silently do nothing. */
-    private fun isAllowed(): Boolean {
+    override fun isAllowed(): Boolean {
         val channel = manager.getNotificationChannelCompat(CHANNEL_ID)
         return manager.areNotificationsEnabled() &&
             channel?.importance != NotificationManagerCompat.IMPORTANCE_NONE

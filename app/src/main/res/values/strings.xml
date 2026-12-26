@@ -114,6 +114,9 @@
     <string name="stats_top_thrown">Nejčastěji vyhazované</string>
     <string name="stats_empty">Zatím žádná data</string>
 
+    <string name="settings_digest_title">Denní upozornění</string>
+    <string name="settings_digest_hint">Každý den kolem 8:00 připomene, čemu končí datum.</string>
+    <string name="settings_digest_blocked">Oznámení jsou zakázána</string>
     <string name="settings_threshold_title">Upozornit předem</string>
     <string name="settings_threshold_hint">Kolik dní před datem se zásoba označí jako brzy prošlá.</string>
     <plurals name="settings_days">
