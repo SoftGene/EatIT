@@ -22,11 +22,11 @@ Závažnost = co útočník získá × jak snadno.
 | 7 | SQL injekce | Žádná. Všech 19 dotazů je v `@Query` s parametry. | N/A | – | ok |
 | 8 | Logování osobních údajů | Vlastní kód v release neloguje produkty ani kódy. ML Kit posílá Googlu vlastní telemetrii. | nízká | viz [bod 8](#8-logování-osobních-údajů) | přijaté riziko |
 | 9 | `debuggable` v release | Atribut v manifestu release není. | N/A | – | ok |
-| 10 | Nevalidovaný vstup | Název a značka z Open Food Facts se ukládají bez omezení délky a znaků (`OpenFoodFactsMapper.kt:15–21`). Příliš dlouhý název natrvalo znemožní spuštění aplikace. | **střední** | text na vstupu očistit a zkrátit na 150 znaků, commit „Limit product texts from outside“ | **opraveno** |
+| 10 | Nevalidovaný vstup | Název a značka z Open Food Facts se ukládají bez omezení délky a znaků (`OpenFoodFactsMapper.kt:15–21`). Příliš dlouhý název natrvalo znemožní spuštění aplikace. | **střední** | text na vstupu očistit a zkrátit na 150 znaků, commit `0349a6b` | **opraveno** |
 | 11 | Task hijacking | `minSdk` 26 zahrnuje Android 8–10, kde útok existuje. `launchMode`, `taskAffinity` ani `allowTaskReparenting` nejsou nastavené. | nízká | viz [bod 11](#11-task-hijacking) | přijaté riziko |
 | 12 | Nezabezpečený deep link | Netýká se: žádný intent filter s `VIEW`. Navigation cizí odkaz nepřijme (vyzkoušeno). | N/A | – | ok |
-| 13 | Zastaralé závislosti | CameraX přináší `guava` 33.2.1-jre se známou zranitelností CVE-2026-102554. | nízká | vynucená verze 33.8.0-android, commit „Force guava without CVE-2026-102554“ | **opraveno** |
-| Z1 | Zálohy | `allowBackup="true"` a oba soubory pravidel jsou nevyplněné šablony: zálohuje se všechno, i do nešifrovaného cloudu. | nízká | vyjmenované soubory a jen šifrovaný cloud, commit „Back up only the pantry and settings, encrypted“ | **opraveno** |
+| 13 | Zastaralé závislosti | CameraX přináší `guava` 33.2.1-jre se známou zranitelností CVE-2026-102554. | nízká | vynucená verze 33.8.0-android, commit `a404a49` | **opraveno** |
+| Z1 | Zálohy | `allowBackup="true"` a oba soubory pravidel jsou nevyplněné šablony: zálohuje se všechno, i do nešifrovaného cloudu. | nízká | vyjmenované soubory a jen šifrovaný cloud, commit `94afd4c` | **opraveno** |
 | Z2 | Sdílené soubory | Netýká se: aplikace nemá `FileProvider` a žádné soubory nesdílí. | N/A | – | ok |
 | – | Velikost aplikace | 67,3 MB, z toho 61,5 MB nativní knihovny ML Kitu pro čtyři architektury. | N/A | viz [velikost](#velikost-aplikace) | odloženo |
 
