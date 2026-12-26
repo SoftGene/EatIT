@@ -88,6 +88,9 @@
     <string name="action_thrown">Thrown away</string>
     <string name="action_edit">Edit</string>
     <string name="action_delete">Delete</string>
+    <string name="action_to_shopping_list">Add to shopping list</string>
+    <string name="shopping_added">Added to the shopping list</string>
+    <string name="shopping_already_there">Already on the shopping list</string>
     <string name="consume_title">How many?</string>
     <string name="delete_title">Delete this item?</string>
     <string name="delete_text">For items added by mistake. It won\'t count in statistics.</string>

@@ -17,6 +17,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,9 +63,20 @@ fun BatchDetailScreen(
         if (state.isGone) onGone(state.usedUpProductId)
     }
 
+    // The ViewModel forgets the message only after the snackbar is gone (see BatchFormScreen).
+    val snackbarHostState = remember { SnackbarHostState() }
+    val shoppingMessage = state.shoppingMessage?.let { stringResource(it.textRes()) }
+    LaunchedEffect(shoppingMessage) {
+        if (shoppingMessage != null) {
+            snackbarHostState.showSnackbar(shoppingMessage)
+            viewModel.shoppingMessageShown()
+        }
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = { BackTopBar(title = stringResource(R.string.screen_batch_detail), onBack = onBack) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         val batch = state.batch ?: return@Scaffold
         BatchDetailContent(
@@ -72,6 +86,7 @@ fun BatchDetailScreen(
             onConsume = viewModel::consume,
             onEdit = { onEdit(batch.id) },
             onDelete = viewModel::delete,
+            onAddToShoppingList = viewModel::addToShoppingList,
             modifier = Modifier.padding(innerPadding),
         )
     }
@@ -85,6 +100,7 @@ private fun BatchDetailContent(
     onConsume: (Int, ConsumptionKind) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onAddToShoppingList: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // Which dialog is open; rememberSaveable keeps it open after rotation.
@@ -124,6 +140,7 @@ private fun BatchDetailContent(
             OutlinedButton(onClick = onEdit) { Text(stringResource(R.string.action_edit)) }
             OutlinedButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.action_delete)) }
         }
+        OutlinedButton(onClick = onAddToShoppingList) { Text(stringResource(R.string.action_to_shopping_list)) }
     }
 
     consumeKind?.let { kind ->
@@ -154,6 +171,12 @@ private fun BatchDetailContent(
             },
         )
     }
+}
+
+@StringRes
+private fun ShoppingMessage.textRes(): Int = when (this) {
+    ShoppingMessage.ADDED -> R.string.shopping_added
+    ShoppingMessage.ALREADY_THERE -> R.string.shopping_already_there
 }
 
 @Composable

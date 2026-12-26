@@ -3,9 +3,11 @@ package cz.ap7mt.eatit.ui.batch
 import androidx.lifecycle.SavedStateHandle
 import cz.ap7mt.eatit.domain.model.ConsumptionKind
 import cz.ap7mt.eatit.domain.model.ExpiryStatus
+import cz.ap7mt.eatit.domain.model.ShoppingItem
 import cz.ap7mt.eatit.testing.FakeInventoryRepository
 import cz.ap7mt.eatit.testing.FakeInventoryRepository.Consumed
 import cz.ap7mt.eatit.testing.FakeSettingsRepository
+import cz.ap7mt.eatit.testing.FakeShoppingRepository
 import cz.ap7mt.eatit.testing.MainDispatcherRule
 import cz.ap7mt.eatit.testing.TEST_CLOCK
 import cz.ap7mt.eatit.testing.batch
@@ -31,6 +33,7 @@ class BatchDetailViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val inventory = FakeInventoryRepository()
+    private val shopping = FakeShoppingRepository()
     private val settings = FakeSettingsRepository()
 
     @Before
@@ -42,7 +45,7 @@ class BatchDetailViewModelTest {
     /** Creates the ViewModel for [batchId] and keeps its uiState collected, as the screen would. */
     private fun TestScope.viewModel(batchId: Long = 5): BatchDetailViewModel {
         val viewModel = BatchDetailViewModel(
-            inventory, settings, TEST_CLOCK, SavedStateHandle(mapOf("batchId" to batchId)),
+            inventory, shopping, settings, TEST_CLOCK, SavedStateHandle(mapOf("batchId" to batchId)),
         )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect() }
         return viewModel
@@ -107,6 +110,29 @@ class BatchDetailViewModelTest {
         gate.complete(Unit)
         assertTrue(vm.uiState.value.isGone)
         assertEquals(5L, vm.uiState.value.usedUpProductId)
+    }
+
+    @Test
+    fun productIsAddedToShoppingListOnce() = runTest {
+        val vm = viewModel()
+
+        vm.addToShoppingList()
+        assertEquals(ShoppingMessage.ADDED, vm.uiState.value.shoppingMessage)
+        vm.addToShoppingList()
+        assertEquals(ShoppingMessage.ALREADY_THERE, vm.uiState.value.shoppingMessage)
+
+        assertEquals(listOf(ShoppingItem(1, productId = 5, name = "Jogurt", checked = false)), shopping.items.value)
+    }
+
+    @Test
+    fun shownMessageDoesNotComeBack() = runTest {
+        val vm = viewModel()
+        vm.addToShoppingList()
+        assertEquals(ShoppingMessage.ADDED, vm.uiState.value.shoppingMessage)
+
+        vm.shoppingMessageShown()
+
+        assertNull(vm.uiState.value.shoppingMessage)
     }
 
     @Test

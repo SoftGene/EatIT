@@ -14,10 +14,12 @@ import androidx.compose.ui.test.performTextInput
 import cz.ap7mt.eatit.MainActivity
 import cz.ap7mt.eatit.R
 import cz.ap7mt.eatit.domain.repository.ProductRepository
+import cz.ap7mt.eatit.domain.repository.ShoppingRepository
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -34,6 +36,9 @@ class BatchFormScreenTest {
 
     @Inject
     lateinit var products: ProductRepository
+
+    @Inject
+    lateinit var shopping: ShoppingRepository
 
     @Before
     fun openForm() {
@@ -82,6 +87,19 @@ class BatchFormScreenTest {
 
         val details = str(R.string.inventory_row_details, str(R.string.location_freezer), str(R.string.status_no_date))
         waitForText(details)
+    }
+
+    @Test
+    fun savedBatchChecksItsProductOffTheShoppingList() {
+        val milk = runBlocking {
+            products.createManual("Mléko", barcode = null).also { shopping.addProduct(it.id, it.name) }
+        }
+
+        typeName("Mléko")
+        save()
+
+        waitForText(str(R.string.inventory_row_details, str(R.string.location_fridge), str(R.string.status_no_date)))
+        assertFalse(runBlocking { shopping.hasUnchecked(milk.id) })
     }
 
     @Test

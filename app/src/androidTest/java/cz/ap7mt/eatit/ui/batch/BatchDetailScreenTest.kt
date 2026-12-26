@@ -15,9 +15,12 @@ import cz.ap7mt.eatit.R
 import cz.ap7mt.eatit.domain.model.Location
 import cz.ap7mt.eatit.domain.repository.InventoryRepository
 import cz.ap7mt.eatit.domain.repository.ProductRepository
+import cz.ap7mt.eatit.domain.repository.ShoppingRepository
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -37,6 +40,9 @@ class BatchDetailScreenTest {
 
     @Inject
     lateinit var inventory: InventoryRepository
+
+    @Inject
+    lateinit var shopping: ShoppingRepository
 
     /** Three yogurts in the fridge; the test starts on their detail. */
     @Before
@@ -92,6 +98,17 @@ class BatchDetailScreenTest {
 
         waitForText(str(R.string.restock_offer, "Jogurt"))
         composeRule.onNodeWithText(str(R.string.inventory_empty_title)).assertIsDisplayed()
+    }
+
+    @Test
+    fun productGoesToShoppingListOnlyOnce() {
+        composeRule.onNodeWithText(str(R.string.action_to_shopping_list)).performClick()
+        waitForText(str(R.string.shopping_added))
+
+        composeRule.onNodeWithText(str(R.string.action_to_shopping_list)).performClick()
+        waitForText(str(R.string.shopping_already_there))
+
+        assertEquals(listOf("Jogurt"), runBlocking { shopping.observeItems().first() }.map { it.name })
     }
 
     @Test

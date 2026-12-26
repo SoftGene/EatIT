@@ -15,9 +15,13 @@ interface InventoryRepository {
     /** One batch, or null once it has been deleted. */
     fun observeBatch(id: Long): Flow<Batch?>
 
-    /** Adds pieces; merges with a batch of the same product, place and date. Returns the batch id. */
+    /**
+     * Adds pieces; merges with a batch of the same product, place and date. The product is checked
+     * off on the shopping list. Returns the batch id.
+     */
     suspend fun addBatch(productId: Long, location: Location, count: Int, expiryDate: LocalDate?): Long
 
+    /** Corrects a batch. Nothing new was bought, so the shopping list stays as it is. */
     suspend fun updateBatch(id: Long, location: Location, count: Int, expiryDate: LocalDate?)
 
     /** Takes pieces out and records them in the history. Returns the pieces left, null if no batch. */

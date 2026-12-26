@@ -90,6 +90,9 @@
     <string name="action_thrown">Vyhozeno</string>
     <string name="action_edit">Upravit</string>
     <string name="action_delete">Smazat</string>
+    <string name="action_to_shopping_list">Na nákupní seznam</string>
+    <string name="shopping_added">Přidáno na nákupní seznam</string>
+    <string name="shopping_already_there">Na nákupním seznamu už je</string>
     <string name="consume_title">Kolik kusů?</string>
     <string name="delete_title">Smazat zásobu?</string>
     <string name="delete_text">Pro zásoby přidané omylem. Do statistik se nezapočítá.</string>

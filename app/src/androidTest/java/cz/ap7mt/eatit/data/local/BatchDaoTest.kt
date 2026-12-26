@@ -6,6 +6,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import cz.ap7mt.eatit.data.local.entity.BatchEntity
 import cz.ap7mt.eatit.data.local.entity.ProductEntity
+import cz.ap7mt.eatit.data.local.entity.ShoppingItemEntity
+import cz.ap7mt.eatit.data.repository.RoomInventoryRepository
 import cz.ap7mt.eatit.domain.model.ConsumptionKind
 import cz.ap7mt.eatit.domain.model.Location
 import cz.ap7mt.eatit.domain.model.ProductSource
@@ -19,6 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 
@@ -148,6 +151,56 @@ class BatchDaoTest {
     fun consumingMissingBatchChangesNothing() = runTest {
         assertNull(batches.consume(42, count = 1, kind = ConsumptionKind.EATEN, at = now))
         assertTrue(events().isEmpty())
+    }
+
+    private suspend fun onShoppingList(name: String, productId: Long?) = db.shoppingDao().insert(
+        ShoppingItemEntity(productId = productId, name = name, checked = false, createdAt = now)
+    )
+
+    /** Names of shopping items that still wait to be bought. */
+    private suspend fun toBuy(): List<String> =
+        db.shoppingDao().observeAll().first().filter { !it.checked }.map { it.name }.sorted()
+
+    @Test
+    fun restockingChecksOffEveryItemOfThatProduct() = runTest {
+        val milk = product("Mléko")
+        val bread = product("Chléb")
+        onShoppingList("Mléko", milk)
+        onShoppingList("Mléko 2", milk)
+        onShoppingList("Chléb", bread)
+        onShoppingList("Svíčky", productId = null)
+
+        batches.restock(batch(milk, count = 1))
+
+        assertEquals(listOf("Chléb", "Svíčky"), toBuy())
+        assertEquals(4, db.shoppingDao().observeAll().first().size)
+    }
+
+    @Test
+    fun restockingByMergeChecksOffToo() = runTest {
+        val milk = product("Mléko")
+        val first = batches.restock(batch(milk, count = 2))
+        onShoppingList("Mléko", milk)
+
+        val second = batches.restock(batch(milk, count = 3))
+
+        assertEquals(first, second)
+        assertEquals(listOf(5), counts())
+        assertEquals(emptyList<String>(), toBuy())
+    }
+
+    @Test
+    fun onlyNewBatchChecksOffNotAnEdit() = runTest {
+        val repository = RoomInventoryRepository(batches, Clock.systemUTC())
+        val milk = product("Mléko")
+        val id = repository.addBatch(milk, Location.FRIDGE, count = 1, expiryDate = date)
+        onShoppingList("Mléko", milk)
+
+        repository.updateBatch(id, Location.FRIDGE, count = 3, expiryDate = date)
+        assertEquals(listOf("Mléko"), toBuy())
+
+        repository.addBatch(milk, Location.PANTRY, count = 1, expiryDate = date)
+        assertEquals(emptyList<String>(), toBuy())
     }
 
     @Test

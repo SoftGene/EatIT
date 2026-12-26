@@ -26,7 +26,7 @@ class RoomInventoryRepository @Inject constructor(
         dao.observeById(id).map { it?.toDomain() }
 
     override suspend fun addBatch(productId: Long, location: Location, count: Int, expiryDate: LocalDate?): Long =
-        dao.addOrMerge(
+        dao.restock(
             BatchEntity(
                 productId = productId,
                 location = location,

@@ -50,6 +50,9 @@ abstract class BatchDao {
     @Query("DELETE FROM batches WHERE id = :id")
     abstract suspend fun deleteById(id: Long)
 
+    @Query("UPDATE shopping_items SET checked = 1 WHERE productId = :productId")
+    abstract suspend fun checkOffShopping(productId: Long)
+
     @Insert
     abstract suspend fun insertEvent(event: ConsumptionEventEntity)
 
@@ -66,6 +69,17 @@ abstract class BatchDao {
             updateCount(existing.id, existing.count + batch.count)
             existing.id
         }
+    }
+
+    /**
+     * New pieces are at home: saves the batch and marks its product as bought on the shopping list.
+     * One transaction, so a saved batch never leaves its product waiting to be bought.
+     */
+    @Transaction
+    open suspend fun restock(batch: BatchEntity): Long {
+        val id = addOrMerge(batch)
+        checkOffShopping(batch.productId)
+        return id
     }
 
     /**
